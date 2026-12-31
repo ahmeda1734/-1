@@ -74,7 +74,7 @@ export class Moving {
       else if (q.k === 'fan') { one.o = this.#mesh(this.#shape(`fan${q.R}`, () => F.fanShape(q))); one.o.position.set(q.x, one.h, -q.y); }
       else if (q.k === 'belt') one.o = this.#many(this.#shape('tin duck', F.tinDuck), 5);
       else if (q.k === 'ship') { one.R = (q.A * q.A + 9.61) / 6.2; one.o = this.#mesh(this.#shape(`ship${q.A}`, () => F.shipShape(q, one.R))); one.o.position.set(q.mx, one.h + one.R + 0.1, -q.my); one.o.rotation.order = 'YXZ'; one.o.rotation.y = one.turn; }
-      else if (q.k === 'march') { const w = q.half + 1; this.shine ??= glowing(); one.o = this.#many(this.#shape(`march${w}`, () => F.walker(w)), 8); one.rig = this.#many(this.#shape(`march bar${w}`, () => F.curtain(w - 0.5)), 8); one.lamps = this.#many(this.#shape(`march lamps${w}`, () => F.walkerLamps(w)), 8, this.shine); one.lamps.castShadow = false; }
+      else if (q.k === 'march') { const w = q.half + 1; this.shine ??= glowing(); one.o = this.#many(this.#shape(`march${w}`, () => F.walker(w)), 8); one.rig = this.#many(this.#shape(`march bar${w}`, () => F.curtain(w - 0.5)), 8); one.lamps = this.#many(this.#shape(`march lamps${w}`, () => F.walkerLamps(w)), 8, this.shine); one.lamps.castShadow = one.o.castShadow = false; }
       else if (q.k === 'bar') { one.o = this.#mesh(this.#shape(`bar${q.half}`, () => F.roller(q.half + 0.2))); one.o.rotation.order = 'YXZ'; one.o.rotation.y = one.turn; one.o.position.set(q.mx, one.h + 0.28, -q.my); }
       else if (q.k === 'fish') { one.o = this.#mesh(this.#shape('leaper', F.leaper)); one.o.rotation.order = 'YXZ'; }
       else if (q.k === 'saw') { one.o = this.#mesh(this.#shape('saw', sawBlade)); one.o.rotation.order = 'YXZ'; one.o.rotation.y = one.turn; one.spin = 0; }
