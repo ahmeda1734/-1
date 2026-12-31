@@ -57,11 +57,11 @@ export class Run {
   }
   #things() {
     const { R, world, chapter } = this, fixed = (d, bounce) => world.createCollider(d.setRestitution(bounce).setFriction(0.1).setCollisionGroups(group(LOW, RING | SWIM)));
-    this.solid = []; this.movers = []; this.nets = []; this.drops = []; this.booms = []; this.winds = []; this.bridges = []; this.food = []; this.sharp = []; this.fires = []; this.ramps = []; this.quiet = []; const ducks = [];
+    this.solid = []; this.movers = []; this.nets = []; this.drops = []; this.booms = []; this.winds = []; this.bridges = []; this.food = []; this.sharp = []; this.fires = []; this.ramps = []; this.quiet = []; this.pits = []; const ducks = [];
     const stand = (kind, q, x, y, r, { l = 0, a = 0, bounce = 0.4, more = {} } = {}) => { const wall = fixed((l ? R.ColliderDesc.capsule(l, r).setRotation(a - Math.PI / 2) : R.ColliderDesc.ball(r)).setTranslation(x, y), bounce); const o = { kind, id: q.id, x, y, r, l, a, s: q.s, wall, ...more }; this.solid.push(o); return o; };
     for (const q of chapter.things ?? []) {
       if (q.k === 'pier' || q.k === 'rock') stand(q.k, q, q.x, q.y, q.r);
-      else if (q.k === 'stake' || q.k === 'burr') this.sharp.push(q); else if (q.k === 'fire') this.fires.push({ q, k: 0 }); else if (q.k === 'ramp') this.ramps.push(q); else if (q.k === 'hush') this.quiet.push(q);
+      else if (q.k === 'stake' || q.k === 'burr') this.sharp.push(q); else if (q.k === 'fire') this.fires.push({ q, k: 0 }); else if (q.k === 'ramp') this.ramps.push(q); else if (q.k === 'pit') this.pits.push(q); else if (q.k === 'hush') this.quiet.push(q);
       else if (q.k === 'reed') stand(q.weak ? 'weak' : q.dry ? 'dry' : 'reed', q, q.x, q.y, q.r, { bounce: 0.1 });
       else if (q.k === 'isle') for (const b of isle(this.river, q)) stand('isle', q, b.x, b.y, b.r, { bounce: 0.2 });
       else if (q.k === 'wall') stand('wall', q, q.x, q.y, 0.42, { l: q.w - 0.42, a: q.a - Math.PI / 2, bounce: 0.3 });
@@ -327,6 +327,8 @@ export class Run {
     this.body.setLinvel({ x: vx * 0.74, y: vy * 0.74 }, true); this.tell('smash', { r: list, x: +best.x.toFixed(1), y: +best.y.toFixed(1), p: +speed.toFixed(1) });
   }
   #ram(b, vx, vy) { b.state = 2; b.gone = true; b.wall.setEnabled(false); this.body.setLinvel({ x: vx * 0.6, y: vy * 0.6 }, true); this.#spill(POT.fine, this.#blame(), 'fine'); this.tell('ram', { s: this.#blame()?.i ?? -1, x: +b.x.toFixed(1), y: +b.y.toFixed(1) }); }
+  /** the channel is broken off over its whole width: whoever is not in the air falls */
+  #pit() { if (!this.playing || !this.pits.some((q) => this.s > q.s + 0.4 && this.s < q.s + q.len - 0.4)) return false; this.#fly(true); this.vz = 0.4; this.#wreck('gorge', { pit: 1 }); return true; }
   /** falls of the river, jumps, the valley under an open edge */
   #height(dt, was) {
     const { river, body } = this; river.falls.forEach((f, i) => {
@@ -337,9 +339,10 @@ export class Run {
     if (this.playing && this.z <= 0) for (const q of this.ramps) if (was < q.s && this.s >= q.s && this.s < q.s + 2 && Math.abs(this.d - q.d) < q.w + RAMP.over) {
       const v = body.linvel(), on = v.x * Math.cos(this.dir) + v.y * Math.sin(this.dir); if (on < RAMP.least) { this.tell('ramp', { p: 0 }); break; } this.vz = Math.min(RAMP.most, RAMP.base + on * RAMP.lift); this.z = 0.02; this.#fly(true); body.setAngvel(body.angvel() * 0.6, true); this.tell('ramp', { p: +(this.vz / RAMP.most).toFixed(2) }); break;
     }
+    if (this.z <= 0 && this.#pit()) return;
     if (this.wreck?.why === 'gorge') { this.vz -= JUMP.gravity * 1.2 * dt; this.z += this.vz * dt; return; }
     const side = Math.sign(this.d) || 1, out = Math.abs(this.d) - river.half(this.s); if (out > 0.35 && this.playing && this.open(this.s, side)) { this.#fly(true); this.vz = Math.max(this.vz, 0.6); return this.#wreck('gorge'); }
-    if (this.z <= 0 && this.vz <= 0) return; this.vz -= JUMP.gravity * dt; this.z += this.vz * dt; if (this.z > 0) return;
+    if (this.z <= 0 && this.vz <= 0) return; this.vz -= JUMP.gravity * dt; this.z += this.vz * dt; if (this.z > 0 || this.#pit()) return;
     const b = this.bridges.find((q) => Math.abs(q.s - this.s) < 0.75 + RAFT.ring * 0.8), v = body.linvel(); if (b && this.flying) { const over = this.s > b.s - 1.2, k = over ? 3.4 : -3.6; this.z = 0.02; this.vz = 4.4; body.setLinvel({ x: v.x * 0.4 + Math.cos(this.dir) * k, y: v.y * 0.4 + Math.sin(this.dir) * k }, true); this.tell('boing', { w: over ? 'over' : 'back' }); this.#spill(0.03, null, 'shock'); return; }
     const p = Math.min(1.7, -this.vz / 5.5); this.z = 0; this.vz = 0; if (this.flying) this.#fly(false); this.tell('land', { p: +p.toFixed(2) }); if (p > 0.6) this.#spill(0.012 * p, null, 'shock');
   }
