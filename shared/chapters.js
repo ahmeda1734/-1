@@ -22,7 +22,8 @@ function hedge(at0, d0, at1, d1, { r = 1.05, dry = [], weak = false } = {}) {
 }
 
 /** `half` is half the water's width, `thorns` where iron spikes stick out of a bank ([from, to, side]; -1 left, 1 right), `beans` where beans lie, `hunt` what
- * comes from behind; `rough` how much a knock spills here, `warm` how many seconds the pot stays warm */
+ * comes from behind; `rough` how much a knock spills here, `warm` how many seconds the pot stays warm, `toll` what a burst
+ * costs, `feed` how much a bean from the river gives back */
 const STORY = [
   {
     id: 1, name: 'استلام الجدر', warm: 460, rough: 1.5, toll: 1.5, look: 'morning',
@@ -94,7 +95,7 @@ const STORY = [
     ],
   },
   {
-    id: 4, name: 'العرس الغلط', warm: 1050, rough: 1.4, toll: 0.5, look: 'night',
+    id: 4, name: 'العرس الغلط', warm: 760, rough: 1.5, toll: 1, feed: 0.4, pull: 1.5, look: 'night',
     course: [
       { len: 26, half: 7, run: 1, name: 'gate', beans: [[8, 24]] },
       { len: 40, turn: 62, half: 6.4, run: 1.9, bank: 'quay', name: 'lights', thorns: [[13, 34, -1]], beans: [[2, 36]] },
@@ -107,7 +108,7 @@ const STORY = [
       { len: 64, turn: 100, half: 6.6, run: 1.9, bank: 'quay', name: 'ships', things: [ship(17, 1), ship(45, 1.12, 1.6)], thorns: [[26, 37, -1]], beans: [[4, 60]] },
       { len: 72, half: 9.2, run: 1.3, bank: 'quay', name: 'carousel', things: [...fan(19, 0.6), ...fan(52, -0.66, { at0: 1 })], beans: [[3, 68]] },
       { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 3, name: 'save3' },
-      { len: 68, turn: -112, half: 5.2, run: 2, air: true, name: 'rails', open: [[8, 24, 1], [28, 41, -1], [45, 62, 1]], beans: [[3, 64]] },
+      { len: 68, turn: -112, half: 4.8, run: 2.2, air: true, name: 'rails', open: [[7, 28, -1], [22, 36, 1], [40, 64, -1]], beans: [[3, 64]] },
       { len: 34, half: 5.4, run: 2.2, air: true, name: 'leap1', things: jump(16, 5), beans: [[2, 13]] },
       { len: 24, turn: -6, half: 7.2, run: 0.9, bank: 'quay', save: 4, name: 'save4' },
       { len: 70, turn: 6, half: 11, run: 1.6, bank: 'quay', name: 'fork', things: [{ k: 'isle', at: 10, len: 48, d0: 0.4, d1: -0.4, w: 2.1, look: 'quay' }, { k: 'saw', at: 23, d: -6.4, A: 3, v: 1.2, lane: [-11, -1.8] }, { k: 'saw', at: 43, d: -6.6, A: 3, v: -1.35, lane: [-11, -2.4] }, { k: 'rotor', at: 33, d: 10.6, len: 8, w: 0.9, v: 0.8, lane: [2, 11] }], beans: [[6, 64], [8, 60]] },
@@ -126,10 +127,10 @@ const STORY = [
       { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 10, name: 'save10' },
       { len: 84, turn: -44, half: 8.8, run: 1.7, air: true, name: 'storm', open: [[8, 22, 1], [8, 22, -1], [32, 52, 1], [32, 52, -1], [63, 77, 1], [63, 77, -1]], things: [ship(15, 1.05, 0, 9.6, 3.2), ...fan(42, 0.72, { at0: 0.5, R: 6.4 }), ship(70, 1.15, 1, 9.6, 3.2)], beans: [[3, 80]] },
       { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 11, name: 'save11' },
-      { len: 60, turn: 76, half: 5, run: 2.3, air: true, name: 'rails2', open: [[6, 26, -1], [16, 34, 1], [38, 56, -1]], things: [{ k: 'wind', at: 6, len: 48, every: 4.6, on: 2, push: 1.8 }], beans: [[3, 56]] },
+      { len: 60, turn: 76, half: 4.8, run: 2.4, air: true, name: 'rails2', open: [[6, 26, 1], [16, 34, -1], [38, 56, 1]], things: [{ k: 'wind', at: 6, len: 48, every: 4.6, on: 2, push: 1.8 }], beans: [[3, 56]] },
       { len: 56, half: 5.4, run: 2.4, air: true, name: 'leap3', things: [...jump(15, 5.4), ...jump(37, 5.4)], beans: [[2, 12], [24, 34]] },
       { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 12, name: 'save12' },
-      { len: 56, turn: -112, half: 6.2, run: 4.6, drop: 6, air: true, name: 'slide', hunt: { kind: 'swan', at: 3, len: 66, v: 6.2, gap: 13 }, open: [[13, 30, 1]], things: [burr(42, -2.6)], beans: [[4, 52]] },
+      { len: 56, turn: -112, half: 6.2, run: 4.6, drop: 6, air: true, name: 'slide', hunt: { kind: 'swan', at: 3, len: 66, v: 6.2, gap: 13 }, open: [[11, 32, -1]], things: [burr(42, -2.6)], beans: [[4, 52]] },
       { len: 40, half: 6, run: 5, drop: 4, air: true, name: 'slide2', things: jump(14, 6.6), beans: [[2, 11]] },
       { len: 58, turn: 118, half: 6.2, run: 4.8, drop: 6, bank: 'quay', name: 'slide3', thorns: [[8, 24, -1], [34, 50, -1]], things: [burr(29, 2.6)], beans: [[3, 54]] },
       { len: 30, half: 6.4, run: 4.6, drop: 2, bank: 'quay', name: 'last', things: [{ k: 'ramp', at: 26.6, d: 0, w: 4, need: 4 }], beans: [[3, 22]] },
