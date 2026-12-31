@@ -50,7 +50,7 @@ node tools/vendor.mjs           # public/vendor: again after a new version, or w
 | `public/js/local.js`, `net.js`, `line.js` | the same calls for a run on this phone and one on the server; `line.js` guesses ahead and smooths what arrives |
 | `public/js/say.js` | every sentence, and when it may be said |
 | `public/js/sound.js` | recorded and made noises, one desk with a limiter |
-| `public/js/view/` | `world` (camera, chapter, loop), `look` (air, light, sky), `matter`, `shapes` (materials, building blocks), `ground` (banks and country), `water`, `plants`, `build` (houses, bridges, halls, the checkpoint gate), `danger` (all that is sharp, burns or hunts), `land` (puts it all along the river), `moving` (what `movers.js` moves), `goods`, `signs`, `people`, `cast` (animals), `raft`, `effects` |
+| `public/js/view/` | `world` (camera, chapter, loop), `look` (air, light, sky), `matter`, `shapes` (materials, building blocks), `ground` (banks and country), `water`, `plants`, `build` (houses, bridges, halls, the checkpoint gate), `danger` (all that is sharp, burns or hunts), `land` (puts it all along the river), `moving` (what `movers.js` moves), `fair` (everything of the funfair of chapter four: shapes only, `land` and `moving` place them), `goods`, `signs`, `people`, `cast` (animals), `raft`, `effects` |
 
 The server runs the one true `Run` of a room; phones send only what the finger does. Alone, the same `Run` runs on the phone.
 
@@ -62,11 +62,13 @@ that was the first version and the owner did not like it («Angry Birds»).
 
 ## Death, as the owner asked for it
 
-One touch of something sharp bursts the ring; 1.45 s later everybody is back at the last of four checkpoints, without a screen in between.
+One touch of something sharp bursts the ring; 1.45 s later everybody is back at the last checkpoint (four in a chapter, twelve in the fourth), without a screen in between.
 The pot pays for it (`POT.wreck`, `few` by the number of people, `toll` by chapter) and is all the lives there are. Black iron spikes on red
 mean death, everywhere and only there: nothing else may look like that, and nothing that kills may look different.
 `DEADLY` in `movers.js` names the moving things that burst; `thorns` in a piece of river are spikes on its bank; `burr` and `stake` stand in the
 water; `fire` forbids gas near it; `hunt` is what comes from behind and eats whoever waits. Calm water and no spikes at a checkpoint.
+The raft can also fall: over an `open` edge of a channel in the air (`air`; `suck` says how hard the edge draws), and into a `pit`, where the channel is broken off and only a springboard (`ramp`, with
+its `need` of speed) carries over. `feed` is how much a bean from the river gives back in that chapter.
 Animals = people. In a room somebody who comes late looks on and gets a place at the next return (`Room.fits`, `again(true)`: nothing given,
 nothing taken); friends played by the phone come only when somebody asks for them.
 
