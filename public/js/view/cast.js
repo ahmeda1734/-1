@@ -156,6 +156,7 @@ export class Animal {
     if (go > 0.1) { const k = Math.min(1, go); open = mix(open, 0.52, k); low = mix(low, 0.46, k); tilt = 0.6 * k; pupil = mix(0.6, 0.48, k); }
     if (red > 0.12) { open = mix(open, 1, Math.min(1, red * 1.6)); low = mix(low, 0, red); pupil = mix(pupil, 0.25 + 0.05 * Math.sin(t * 40), Math.min(1, red * 1.5)); tilt = mix(tilt, -0.25, red); }
     if (mood === 'relief') { open = 0.5; low = 0.42; tilt = -0.45; } else if (mood === 'ouch') { open = 0.12; low = 0.4; tilt = 0.6; } else if (mood === 'fear') { open = 1; low = 0; pupil = 0.3; tilt = -0.35; } else if (mood === 'joy') { open = 0.72; low = 0.62; tilt = -0.15; } else if (mood === 'proud') { open = 0.45; low = 0.3; tilt = 0.3; } else if (lock > 0 && lock <= 0.55) { open = 0.36; low = 0.2; tilt = -0.5; }
+    if (s.asleep) { open = mix(0.03, 1, s.stirred ?? 0); low = mix(0.45, 0, s.stirred ?? 0); tilt = -0.2; pupil = 0.35; }
     for (const e of this.pair) { e.look[0] = this.look[0] * 0.55 + shake * 3; e.look[1] = this.look[1] * 0.5 + 0.12; e.open = open; e.low = low; e.tilt = tilt; e.pupil = pupil; e.dizzy = dizzy; }
   }
 }

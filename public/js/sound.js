@@ -119,10 +119,17 @@ const roar = () => bake(1, (x, R) => { const hits = Array.from({ length: 12 }, (
 const crackle = () => bake(2.6, (x, R) => { const hits = Array.from({ length: 46 }, () => [Math.random() * 2.5, Math.random() ** 2.5]); rings(x, R, hits, 1900, 0.0025); rings(x, R, hits, 3300, 0.0015); let low = 0; for (let i = 0; i < x.length; i++) { low += ((Math.random() - 0.5) - low) * 0.09; x[i] += low * 0.5; } });
 const MADE = { pump: chug, wheel: creak, saw: whine, engine: roar, fire: crackle };
 function bed(k) { const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0; s.loop = true; s.buffer = MADE[k]?.() ?? hiss; if (s.buffer === hiss) { const f = ctx.createBiquadFilter(); f.type = k === 'wind' ? 'bandpass' : 'lowpass'; f.frequency.value = k === 'wind' ? 560 : 1050; f.Q.value = k === 'wind' ? 1.5 : 0.5; s.connect(f).connect(g); if (k === 'wind') { const l = ctx.createOscillator(), d = ctx.createGain(); l.frequency.value = 0.31; d.gain.value = 260; l.connect(d).connect(f.frequency); l.start(); } } else s.connect(g); g.connect(bus); s.start(); return g.gain; }
-let beat = 0, beatAt = 0;
+let beat = 0, beatAt = 0, step = 0, stepAt = 0;
+/** the organ of the funfair: a waltz in the scale of home, played by a machine whose spring is nearly run down. [note of the scale, how long] */
+const WALTZ = [7, 0, 6, 5, 0, 4, 3, 0, 4, 5, 0, 0, 5, 0, 4, 3, 0, 2, 1, 0, 2, 3, 0, 0, 3, 0, 4, 5, 0, 7, 8, 0, 7, 5, 0, 0, 4, 0, 3, 2, 0, 1, 2, 0, 1, 0, 0, 0], BASS = [0, 3, 0, 4, 0, 3, 4, 0];
+function organ(at, i, v) {
+  const n = WALTZ[i % WALTZ.length], bar = Math.floor(i / 3), sick = 1 + 0.012 * Math.sin(i * 0.37) + 0.006 * Math.sin(i * 1.9), f = (k) => 293.7 * 2 ** (SCALE[k] / 12) * sick; if (n || i % WALTZ.length === 45) for (const [k, w] of [[2, 1], [2.012, 0.6], [4, 0.28]]) tone(at, f(n) * k, 0.3, { type: 'triangle', vol: 0.085 * v * w, wob: 7, rate: 5.5, a: 0.02 });
+  const b = BASS[bar % BASS.length]; if (i % 3 === 0) tone(at, f(b), 0.2, { type: 'triangle', vol: 0.10 * v, a: 0.012 }); else tone(at, f((b + 2) % 7) * 1.5, 0.1, { type: 'square', cut: 1500, vol: 0.022 * v, a: 0.008 });
+}
 /** near: { falls, wind, pump, wheel, saw, engine, fire, feast, cave } each 0..1; asked several times a second */
 export function scene(near) {
   if (!ready()) return; const now = ctx.currentTime; for (const k of Object.keys(LEVEL)) { const v = near[k] ?? 0; if (!beds.has(k)) { if (v < 0.03) continue; beds.set(k, bed(k)); } beds.get(k).setTargetAtTime(LEVEL[k] * v * v, now, 0.15); } cave.gain.setTargetAtTime(0.32 * (near.cave ?? 0), now, 0.2);
+  const o = near.organ ?? 0; if (o < 0.04) stepAt = 0; else { if (stepAt < now) stepAt = now + 0.06; while (stepAt < now + 0.3) { organ(stepAt - now, step++, o); stepAt += 0.215 + 0.01 * Math.sin(step * 0.21); } }
   const v = near.feast ?? 0; if (v < 0.04) { beatAt = 0; return; } if (beatAt < now) beatAt = now + 0.04; while (beatAt < now + 0.3) { const k = beat++ % 8, at = beatAt - now; if (k === 0 || k === 4) dum(at, 0.75 * v); else if (k === 1 || k === 3 || k === 6) tak(at, 0.6 * v); beatAt += 0.262; } // the drums of the wedding
 }
 
@@ -156,6 +163,13 @@ export const SOUND = {
   /** eaten by a machine: three bites, a burst, and it belches */
   caught: () => { [0, 0.13, 0.27].forEach((t, i) => { play(`wood-breaking${i + 1}`, { gain: 0.7, rate: 0.85, at: t }); play('metal-hit2', { gain: 0.5, rate: 0.5, at: t }); }); play('bang8', { gain: 0.8, rate: 1.1, at: 0.05, far: true }); throat(1, 92, [['o', 0.2, 1.1, 1.25, 0.9, 22], ['a', 0.38, 1.2, 0.8, 1, 24]], 1); },
   sawn: () => { tone(0, 1900, 0.4, { to: 2500, type: 'sawtooth', vol: 0.5, cut: 5200, wob: 120, rate: 57 }); noise(0, 0.35, { f: 4200, to: 2400, q: 1.4, vol: 1.3, a: 0.01 }); },
+  /** off the springboard: a plank that sings, and wind */
+  jump: (p = 0.7) => { tone(0, 230, 0.42, { to: 560, type: 'triangle', vol: 0.55, wob: 70, rate: 21 }); play('wood-hit3', { gain: 0.8, rate: 1.1 }); noise(0.05, 0.6, { f: 700, to: 2600, q: 0.8, vol: 0.5 * p, a: 0.14 }); tone(0.08, 480, 0.7, { to: 1250, type: 'triangle', vol: 0.16 * p, wob: 18, rate: 9, a: 0.05 }); },
+  hush: () => { noise(0, 0.62, { f: 3600, to: 2900, q: 0.9, vol: 0.75, a: 0.05 }); }, bite: () => { play('wood-breaking2', { gain: 0.9, rate: 1.35 }); play('hit4', { gain: 1.3, rate: 0.9, at: 0.02 }); tone(0, 760, 0.12, { to: 240, type: 'square', vol: 0.3, cut: 2400 }); SOUND.splash(1); },
+  /** two bells and a hammer between them */
+  alarm: () => { for (let i = 0; i < 26; i++) { tone(i * 0.052, i % 2 ? 1865 : 1568, 0.07, { type: 'square', vol: 0.085, cut: 5200, a: 0.002 }); } play('metal-hit5', { gain: 0.35, rate: 1.7, at: 1.36 }); },
+  /** the biggest duck there is: a horn that quacks */
+  honk: () => { for (const [t, v] of [[0, 1], [0.42, 0.8], [0.72, 1]]) { throat(t, 128, [['ae', 0.3, 1.15, 0.86, 1, 14]], 1.5 * v); throat(t, 196, [['ae', 0.27, 1.12, 0.84, 1, 14]], 0.8 * v); } SOUND.splash(1.3); },
   sizzle: () => { noise(0, 0.55, { f: 6000, to: 3300, q: 0.7, vol: 1.1, a: 0.03 }); noise(0, 0.4, { f: 500, to: 1500, q: 0.7, vol: 0.9, a: 0.08 }); }, heart: (k = 0.5) => { for (const [t, v] of [[0, 1], [0.16, 0.68]]) { tone(t, 98, 0.17, { to: 52, vol: 0.6 * v * (0.4 + 0.6 * k) }); tone(t, 560, 0.11, { to: 270, type: 'triangle', vol: 1.25 * v * (0.35 + 0.65 * k), a: 0.008 }); noise(t, 0.05, { f: 620, q: 1.2, vol: 0.8 * v * (0.35 + 0.65 * k) }); } },
   phew: () => throat(0, 310, [['h', 0.16, 1, 1, 1.8], ['u', 0.3, 1.3, 0.7, 0.8]], 0.55), rev: () => { SOUND.horn(); tone(0.1, 105, 1.1, { to: 270, type: 'sawtooth', vol: 0.6, cut: 2100, wob: 20, rate: 24, a: 0.08 }); }, clunk: () => { play('metal-hit2', { gain: 1, rate: 0.42, far: true }); play('metal-hit5', { gain: 0.7, rate: 0.55, at: 0.22 }); tone(0.05, 330, 1.25, { to: 82, type: 'sawtooth', vol: 0.2, cut: 1500, wob: 26, rate: 12 }); },
   glug: () => { for (let i = 0; i < 7; i++) tone(i * 0.14 + (i % 2) * 0.03, 330 - i * 22, 0.13, { to: 640 - i * 38, vol: 0.5 }); play('bubble3', { gain: 0.9, rate: 0.7, at: 0.2 }); play('bubble1', { gain: 0.8, rate: 0.6, at: 0.6 }); }, gone: () => { tone(0, 1250, 1.3, { to: 200, type: 'triangle', vol: 0.32, wob: 22, rate: 8, a: 0.04 }); play('cannon3', { at: 1.3, gain: 0.5, rate: 0.7, far: true }); },

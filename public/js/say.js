@@ -64,6 +64,22 @@ red: ['شيل إصبعك، راح تطگ!', 'المؤخرة ترجف، مو زل
   dredger: ['الكرّاكة أكلتنا بلا خبز', 'السايق گال: حسبتكم طين', 'انكرينا ويه النهر'],
   cutter: ['حلقولنا صفر، وبلا موعد', 'انحصدنا ويه الگصب', 'السايق گعد... بعد ما مرّ'],
   flood: ['إجانا السيل وما دگ الباب', 'السيل يوصل للعرس گبلنا', 'المي گال: وين رايحين؟'],
+  // the funfair of chapter four
+  ramp: ['طفرة رسمية، وبلا جواز', 'الضرطة صارت جناح', 'نسلّم عالگمر ونرجع', 'طرنا! لا تنسون تنزلون'],
+  short: ['ما كفت! چانت ضرطة خجولة', 'هاي طفرة لو عطسة؟', 'الغاز چان مجاملة', 'المؤخرة گالت: باچر'],
+  pit: ['النهر خلص والضرط ما كفى', 'المقاول نسى باقي النهر', 'نزلنا نشوف وين راح المي', 'المجرى انگطع، وإحنا وياه'],
+  belt: ['دفعنا تذكرة وانصدنا', 'صرنا الهدف، والبط يصفّگ', 'جائزة أولى: ولا شي', 'البطة رجّعت الطلقة'],
+  fan: ['الحصان رفس وما التفت', 'دورة كاملة، وبلا رجعة', 'الخيل گالت: الدور مو إلكم', 'ركبنا الدوّامة من جوّه'],
+  ship: ['القبطان بط، شتتوقعون؟', 'دعمتنا سفينة بنص النهر', 'المرجوحة ما تعرف بريك', 'القراصنة أخذوا النفخ مالتنا'],
+  march: ['الباب مشى وإحنا وگفنا', 'الباب گال: ممنوع الوگفة', 'دگّينا الباب بالمؤخرة', 'انطبگنا مثل دفتر المدرسة'],
+  bar: ['نزلتوا عالشوك بالضبط، برافو', 'الطفرة حلوة، النزلة لا', 'هبطنا بالمطار الغلط', 'گفزنا نص، والشوك كمّل'],
+  gate: ['الباب الدوّار يحب الزحمة', 'دار بينا وما نزّلنا', 'ادفع تذكرة وادخل مرة ثانية'],
+  bite: ['السمچ يتعشّى بينا اليوم', 'بنچر بالسنون', 'السمچة گالت: ناقصها ليمون', 'چنا نصيدهم، هسه يصيدونا'],
+  stir: ['إششش! البط فتح عين', 'نصّوا الضراط، البط نايم', 'اكتمها! بس دقيقة', 'على كيفكم، لا تگعدونه'],
+  wake: ['گعد البط، وگعد جوعان', 'منو ضرط؟ كلهم گعدوا', 'صباح الخير يا بط... لا لا لا', 'البط گعد عصبي وبلا چاي'],
+  clock: ['المنبّه دگ! مو إحنا والله', 'منو حاط منبّه للبط؟', 'الدوام بدا عند البط'],
+  bigduck: ['بطة گد عمارة! ادفعوا!', 'إجت أم البط كله', 'البطة اللي ما رجعت... رجعت', 'وراكم بطة گد الباص'],
+  swan: ['البطة الچبيرة سوّتنا لگمة', 'ثار البط كله انأخذ اليوم', 'صرنا علف رسمي', 'أكلتنا وگالت: وين الخبز؟'],
   wool: ['الصوف فدانا! عاش أبو صوف', 'حلاقة مجانية من الشوك', 'طارت الصوفة وبقينا عايشين'],
   close: ['بينا وبين الشوك شعرة', 'شفت عمري كله... فاصوليا', 'چان صرنا شحاطة', 'لا تتنفسون، مرّينا'],
   many: ['الشوك صار يعرف أساميكم', 'حجزولكم غرفة بهالمكان', 'المحاولة الأخيرة... رقم سبعة', 'النجادات خلصت من السوگ'],
@@ -73,8 +89,11 @@ red: ['شيل إصبعك، راح تطگ!', 'المؤخرة ترجف، مو زل
   half: ['نص الطريق، ونص الكرامة', 'نص الطريق! الزفة تنتظر', 'وصلنا للنص، منو تعبان؟'],
 };
 const heard = {};
+/** what the owner laughed at most must be heard in chapter four too: half of the time it is said there where it fits */
+const LIKED = { pop: [['pop', 2], ['pop', 5]], bar: [['pop', 5]], saw: [['saw', 1]], fan: [['saw', 1]], swan: [['dredger', 2]], boom: [['boom', 4]], drop: [['drop', 3]], pit: [['drop', 3]] }; let liked = false, turn = 0;
+export const favour = (on) => { liked = on; };
 /** the owner's line first, then one after the other; with a `key` every phone in the room gets the same one */
-export function line(kind, key = null) { const l = LINES[kind]; if (!l) return ''; if (key !== null) { const i = Math.floor(chance(key, kind) * l.length); return l[i === heard[kind] ? (i + 1) % l.length : (heard[kind] = i)] ?? l[0]; } const n = (heard[kind] = (heard[kind] ?? -1) + 1); return n === 0 ? l[0] : l[1 + ((n - 1) % Math.max(1, l.length - 1))] ?? l[0]; }
+export function line(kind, key = null) { const l = LINES[kind], fav = liked ? LIKED[kind] : null; if (!l) return ''; if (fav && (key !== null ? chance(key, `${kind}!`) < 0.5 : (turn = (turn + 1) % 2))) { const [k, i] = fav[key !== null ? Math.floor(chance(key, 'which') * fav.length) : (heard.fav = ((heard.fav ?? -1) + 1)) % fav.length]; return LINES[k][i]; } if (key !== null) { const i = Math.floor(chance(key, kind) * l.length); return l[i === heard[kind] ? (i + 1) % l.length : (heard[kind] = i)] ?? l[0]; } const n = (heard[kind] = (heard[kind] ?? -1) + 1); return n === 0 ? l[0] : l[1 + ((n - 1) % Math.max(1, l.length - 1))] ?? l[0]; }
 /** 0..1 out of a number and a word: the same on every phone */
 export function chance(key, word = '') { let h = (Math.round(key) ^ 0x9e3779b9) >>> 0; for (const c of word) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0; h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d) >>> 0; h ^= h >>> 12; h = Math.imul(h, 0x297a2d39) >>> 0; return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
 export const ALL = LINES;
@@ -83,6 +102,7 @@ export const CHAPTER_TEXT = {
   1: { name: 'استلام الجدر', say: 'استلمتوا الجدر من أم سعد. لا تچبّونه!' },
   2: { name: 'متاهة الگصب', say: 'شباچ وماطورات ومشاحيف... والبط جوعان' },
   3: { name: 'الجسر المكسور', say: 'العرس گدامكم، بس الطريق مكسور' },
+  4: { name: 'العرس الغلط', say: 'الأضوية طلعت مدينة ألعاب مهجورة، والبط ماخذها' },
 };
 /** how the pot arrived */
 export function verdict(amount, heat) {

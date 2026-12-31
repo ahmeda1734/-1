@@ -4,7 +4,7 @@ import { Input } from './input.js';
 import { UI, NAMES } from './ui.js';
 import { Local } from './local.js';
 import * as noise from './sound.js';
-import { CAST, CHAPTER_TEXT, chance, line, num } from './say.js';
+import { CAST, CHAPTER_TEXT, chance, favour, line, num } from './say.js';
 import { hunterAt, CHAPTERS, HOME, chapterOf } from '../shared/chapters.js';
 import { clamp, wrap } from '../shared/river.js';
 import { FART } from '../shared/tuning.js';
@@ -28,7 +28,7 @@ function stage(chapter, seats, mine, taken = [], station = 0) {
 function home() { S.mode = 'home'; S.link?.stop?.(); const seats = friends(); S.link = new Local(R, { chapter: HOME, seats, mine: [0, 1, 2, 3] }); stage(HOME, seats, [0, 1, 2, 3]); ui.faces(me); ui.screen('home'); teach.start(); }
 /** one phone: one animal and the whole ring is its own; or with three friends made of code */
 function play(id) { S.mode = 'solo'; S.link?.stop?.(); const seats = friends(S.alone ? 1 : 4), chapter = chapterOf(id); S.link = new Local(R, { chapter, seats, mine: [0] }); stage(chapter, seats, [0]); begin(); }
-function begin() { const c = CHAPTER_TEXT[S.chapter.id]; ui.screen('play'); ui.card(`الفصل ${num(S.chapter.id)}`, c.name, c.say); noise.sound('go'); teach.start(); say.last = performance.now() + 1500; }
+function begin() { const c = CHAPTER_TEXT[S.chapter.id]; favour(S.chapter.id === 4); ui.screen('play'); ui.card(`الفصل ${num(S.chapter.id)}`, c.name, c.say); noise.sound('go'); teach.start(); say.last = performance.now() + 1500; }
 /** a lost try goes on from its last station, everything else from the beginning */
 function retry() { const tries = S.tries; if (S.link.run.over) S.link.again(); else S.link.start(); const { taken, n } = S.link.run.saved; stage(S.chapter, S.seats, S.mine, taken, n); S.tries = tries; ui.screen('play'); noise.sound('go'); teach.start(); }
 
@@ -75,7 +75,7 @@ const teach = {
 };
 
 // ---- what just happened: heard, felt and laughed about -----------------------------------------------------------------
-const HIT = { rock: 'rock', isle: 'rock', pier: 'rock', wall: 'rock', stake: 'wood', wheel: 'wood', boat: 'wood', bridge: 'wood', net: 'reed', reed: 'reed', dry: 'reed', weak: 'reed', boom: 'metal', swing: 'metal', rotor: 'reed', doors: 'metal', drop: 'metal', pump: 'metal', jaws: 'metal' }, JOKE = new Set(['wheel', 'herd', 'boat', 'rotor', 'swing', 'doors']);
+const HIT = { rock: 'rock', isle: 'rock', pier: 'rock', wall: 'rock', stake: 'wood', wheel: 'wood', boat: 'wood', bridge: 'wood', net: 'reed', reed: 'reed', dry: 'reed', weak: 'reed', boom: 'metal', swing: 'metal', rotor: 'reed', doors: 'metal', drop: 'metal', pump: 'metal', jaws: 'metal', fan: 'wood', belt: 'metal', ship: 'wood', march: 'metal', bar: 'metal' }, JOKE = new Set(['wheel', 'herd', 'boat', 'rotor', 'swing', 'doors']), KIND = (w) => (w === 'rotor' && S.chapter.id === 4 ? 'gate' : w);
 function heard(e, st) {
   const who = S.seats[e.s], a = who?.animal, mine = S.mine.includes(e.s), pan = e.s >= 0 && st.p[e.s] ? Math.cos(glass(e.s)) * 0.45 : 0, n = noise.sound, lost = (i) => { if (S.mine.includes(i)) input.lost(i); noise.ease(i); };
   switch (e.k) {
@@ -84,7 +84,7 @@ function heard(e, st) {
     case 'burst': lost(e.s); n('burst'); noise.cry(a, { at: 0.35, high: 1.25 }); stop(0.09); if (mine) noise.buzz([60, 40, 90]); ui.flash(); say.go('burst', e.s, 4); break;
     case 'cool': if (mine) n('pop'); break;
     case 'chorus': n('chorus', e.n); if (e.n > 2) say.go('chorus', e.s, 2, 0.4); break;
-    case 'bump': n(HIT[e.w] ?? 'rubber', Math.min(1.6, e.p * 0.5)); if (e.p > 1.1) n('splash', e.p * 0.3); if (e.w === 'herd') noise.cry('buffalo', { high: 1.1 }); else if (e.s >= 0 && e.p > 1.2) noise.cry(a, { vol: 0.7, high: 1.12 }); if (e.p > 1.6) { noise.buzz(35); stop(0.04); } if (JOKE.has(e.w) && e.p > 0.9) say.go(e.w, -1, 2, 0.8); break;
+    case 'bump': n(HIT[e.w] ?? 'rubber', Math.min(1.6, e.p * 0.5)); if (e.p > 1.1) n('splash', e.p * 0.3); if (e.w === 'herd') noise.cry('buffalo', { high: 1.1 }); else if (e.s >= 0 && e.p > 1.2) noise.cry(a, { vol: 0.7, high: 1.12 }); if (e.p > 1.6) { noise.buzz(35); stop(0.04); } if (JOKE.has(e.w) && e.p > 0.9) say.go(KIND(e.w), -1, 2, 0.8); break;
     case 'smash': n('smash'); noise.buzz([30, 20, 40]); stop(0.07); say.go('smash', -1, 3); break;
     case 'halt': n('halt'); say.go('halt', -1, 3); break; case 'lift': n('lift'); say.go('lift', -1, 4, 0.9); break; case 'ram': n('ram'); noise.buzz([40, 30, 40]); stop(0.05); say.go('ram', -1, 4); break;
     case 'net': n('net'); noise.buzz(40); say.go('net', -1, 4); break;
@@ -95,22 +95,25 @@ function heard(e, st) {
     case 'hole': n('hole'); say.go('hole', -1, 4); noise.buzz([20, 30, 60]); break; case 'pump': n('pump', 0.6); break; case 'mended': n('mended'); break; case 'sinking': n('no'); say.go('sinking', -1, 4); break;
     case 'fall': lost(e.s); n('splash', 1.3); noise.cry(a, { at: 0.1, high: 1.3 }); if (e.w === 'kick') say.go('friend', e.s, 5); else say.go('fall', e.s, 4); noise.buzz(40); break; case 'back': n('splash', 0.8); n('pop'); break;
     case 'throw': n('whoosh'); break; case 'plop': n('splash', 0.3); break; case 'slap': n('slap'); say.go(e.d !== undefined ? 'slap' : 'slapfriend', e.s, 2, 0.8); break;
-    case 'duck': if (e.w === 'chase') { noise.cry('duck'); say.go('chase', -1, 2, 0.6); } else if (e.w === 'ring') { noise.cry('duck', { high: 1.1 }); say.go('eat', -1, 3, 0.9); } else { noise.cry('duck', { high: 1.35 }); say.go('duck', -1, 1, 0.4); } break;
+    case 'ramp': if (!e.p) { n('no'); say.go('short', -1, 5); break; } n('jump', e.p); noise.buzz([30, 30, 60]); say.go('ramp', -1, 3, 0.45); break;
+    case 'stir': n('hush'); noise.buzz(18); say.go('stir', -1, 4, 0.9); break; case 'wake': if (e.w === 'clock') n('alarm'); noise.buzz([50, 40, 90]); say.go(e.w === 'clock' ? 'clock' : 'wake', -1, 5); break;
+    case 'bite': n('bite'); noise.buzz([30, 20, 50]); stop(0.05); say.go('bite', -1, 5, 0.9); break;
+    case 'duck': if (e.w === 'wake') { noise.cry('duck', { high: 0.95 + Math.random() * 0.5, at: Math.random() * 0.4 }); } else if (e.w === 'chase') { noise.cry('duck'); say.go('chase', -1, 2, 0.6); } else if (e.w === 'ring') { noise.cry('duck', { high: 1.1 }); say.go('eat', -1, 3, 0.9); } else { noise.cry('duck', { high: 1.35 }); say.go('duck', -1, 1, 0.4); } break;
     case 'drop': n('drop'); say.go('drop', -1, 3, 0.85); break; case 'land': n('splash', 1.3); n('rubber', e.p); S.slow = 1; if (e.p > 0.7) { noise.buzz(60); stop(0.05); } break;
     case 'leap': S.mine.forEach(lost); n('leap'); say.go('leap', -1, 5); noise.buzz([80, 40, 120]); if (S.link instanceof Local) S.slow = 0.62; break; case 'boing': n('boing'); say.go(e.w === 'over' ? 'over' : 'boing', -1, 4); break; case 'ready': n('pop'); break; case 'feastend': n('no'); say.go('feastend', -1, 3); break;
     case 'act': noise.cry(a); break; case 'actend': if (a === 'jackal') say.go('hungry', e.s, 3); break; case 'kick': n('slap'); noise.cry('donkey', { at: 0.05 }); if (e.w === 'duck') say.go('duck', e.s, 2); break; case 'blender': n('dizzy'); say.go('blender', e.s, 4); break; case 'scratch': noise.cry('cat', { high: 1.3 }); say.go('scratch', e.s, 4); break;
     case 'dizzy': n('dizzy'); say.go('dizzy', -1, 3); break; case 'fish': n('splash', 0.6); break; case 'hop': lost(e.s); noise.cry('dog', { high: 1.2 }); say.go('fish', e.s, 2, 0.6); break; case 'stop': n('slap'); break; case 'shake': n('splash', 0.7); break;
     case 'wool': n('boing'); noise.cry('sheep', { high: 1.25 }); noise.buzz([40, 30, 40]); stop(0.06); say.go('wool', e.s, 5); break; case 'close': n('phew'); say.go('close', -1, 1, 0.4); break; case 'hiss': n('sizzle'); noise.buzz(20); say.go('hiss', e.s, 3, 0.6); break;
-    case 'hunt': n(e.w === 'flood' ? 'drop' : 'rev'); noise.buzz([60, 40, 60, 40, 120]); say.go('hunt', -1, 5); break; case 'stuck': n('clunk'); say.go('stuck', -1, 5); break;
+    case 'hunt': n(e.w === 'flood' ? 'drop' : e.w === 'swan' ? 'honk' : 'rev'); noise.buzz([60, 40, 60, 40, 120]); say.go(e.w === 'swan' ? 'bigduck' : 'hunt', -1, 5); break; case 'stuck': n('clunk'); say.go('stuck', -1, 5); break;
     case 'save': S.tries = 0; S.station = e.n; ui.station(e.n); n('save'); noise.buzz([20, 40, 20]); say.go('save', -1, 5); break;
     case 'wreck': S.mine.forEach(lost); wrecked(e); break; case 'return': ui.cut(); n('back'); ui.bump('amount'); say.go('return', -1, 5, 0.8); break;
     case 'lose': lose(e.w); break; case 'finish': finish(e.result); break;
   }
 }
 /** the ring is gone: what did it is heard first, then the crack, then everybody on board */
-const TOUCH = { stake: 'wood', burr: 'wood', wheel: 'wood', swing: 'metal', saw: 'sawn', jaws: 'crush', crash: 'crash' }, BLAME = { wheel: 'wheel', saw: 'saw', swing: 'swing', jaws: 'crush', crash: 'crash', fire: 'boom', dredger: 'dredger', cutter: 'cutter', flood: 'flood' };
+const TOUCH = { stake: 'wood', burr: 'wood', wheel: 'wood', swing: 'metal', saw: 'sawn', jaws: 'crush', crash: 'crash', fan: 'wood', belt: 'metal', ship: 'wood', march: 'metal', bar: 'metal' }, BLAME = { fan: 'fan', belt: 'belt', ship: 'ship', march: 'march', bar: 'bar', swan: 'swan', wheel: 'wheel', saw: 'saw', swing: 'swing', jaws: 'crush', crash: 'crash', fire: 'boom', dredger: 'dredger', cutter: 'cutter', flood: 'flood' };
 function wrecked(e) {
-  const n = noise.sound, dry = !['sunk', 'gorge'].includes(e.w); S.slow = 1; S.tries++; noise.buzz(dry ? [120, 40, 60, 40, 160] : [90, 50, 90]); if (!dry) { n(e.w === 'sunk' ? 'glug' : 'gone'); return say.go(e.w, -1, 6); }
+  const n = noise.sound, dry = !['sunk', 'gorge'].includes(e.w); S.slow = 1; S.tries++; noise.buzz(dry ? [120, 40, 60, 40, 160] : [90, 50, 90]); if (!dry) { n(e.w === 'sunk' ? 'glug' : 'gone'); return say.go(e.pit ? 'pit' : e.w, -1, 6); }
   if (TOUCH[e.by]) n(TOUCH[e.by], 1); n({ boom: 'blast', caught: 'caught' }[e.w] ?? 'blow'); ui.flash('pop'); stop(0.07); S.seats.forEach((s, i) => noise.cry(s.animal, { at: 0.16 + i * 0.13, high: 1.3, vol: 0.75 })); say.go(S.tries > 3 && S.tries % 3 === 1 ? 'many' : BLAME[e.by] ?? 'pop', e.s ?? -1, 6, 0.85);
 }
 const stop = (s) => { if (S.link instanceof Local) S.frozen = Math.max(S.frozen, s); };
@@ -122,10 +125,10 @@ function finish(result) {
 
 // ---- what stands along the river ---------------------------------------------------------------------------------------
 /** heard from so many metres away */
-const BEDS = { wheel: ['wheel', 34], pump: ['pump', 30], whirl: ['falls', 16], wind: ['wind', 18], jaws: ['pump', 26], saw: ['saw', 19], fire: ['fire', 15] }, MEET = { pump: 'pump', wind: 'wind', dark: 'dark' }; let ear = 0;
+const BEDS = { wheel: ['wheel', 34], pump: ['pump', 30], whirl: ['falls', 16], wind: ['wind', 18], jaws: ['pump', 26], saw: ['saw', 19], fire: ['fire', 15], fan: ['wheel', 24], ship: ['wheel', 26], march: ['pump', 20], belt: ['pump', 12], bar: ['wheel', 10] }, MEET = { pump: 'pump', wind: 'wind', dark: 'dark' }; let ear = 0;
 function around(st, dt) {
   if ((ear -= dt) > 0) return; ear = 0.1; const near = {}, hear = (k, v) => { if (v > (near[k] ?? 0)) near[k] = Math.min(1, v); }; if (!S.ended || S.st.wreck) { for (const q of S.loud) { const [k, far] = BEDS[q.k], half = (q.len ?? 0) / 2; hear(k, 1 - Math.max(0, Math.abs(q.s + half - st.s) - half) / far); } for (const f of world.river.falls) hear('falls', 1 - Math.abs(f.s + 1 - st.s) / 34); }
-  if (hunted(st)) hear(hunterAt(S.chapter, st.chase)?.kind === 'flood' ? 'falls' : 'engine', 0.35 + 0.65 * hunted(st)); if (!S.chapter.pool) { hear('cave', world.land.dark(st.s)); hear('feast', 1 - (S.chapter.length + 12 - st.s) / (S.chapter.id === 3 ? 110 : 60)); } noise.scene(near);
+  if (hunted(st)) hear(hunterAt(S.chapter, st.chase)?.kind === 'flood' ? 'falls' : 'engine', 0.35 + 0.65 * hunted(st)); if (!S.chapter.pool) { hear('cave', world.land.dark(st.s)); hear('feast', 1 - (S.chapter.length + 12 - st.s) / (S.chapter.id >= 3 ? 110 : 60)); } if (S.chapter.id === 4 && !S.ended) hear('organ', st.wreck ? 0 : 0.75 * (1 - world.land.dark(st.s)) * (world.river.piece(st.s).name === 'hush' ? 0.25 : 1) * clamp((S.chapter.length - 40 - st.s) / 60)); noise.scene(near);
 }
 /** how near the one behind is: 1 right at the ring, never nothing while it still comes, nothing once it has been left behind */
 function hunted(st) { const h = typeof st.chase === 'number' ? hunterAt(S.chapter, st.chase) : null; return !h || st.wreck ? 0 : Math.max(st.chase < h.to - 0.02 ? 0.15 : 0, clamp(1.6 - (st.s - st.chase) / 6.8)); }
@@ -165,7 +168,7 @@ function pace(ms) {
 const DO = {
   help, act, star: (i) => noise.sound('star', i), mute() { noise.setMute(!noise.isMuted()); ui.muted(noise.isMuted()); ears(); noise.sound('pop'); },
   solo() { sheetSolo(); ui.screen('solo'); }, home() { ui.screen('home'); }, pause() { input.drop(); noise.easeAll(); noise.scene({}); ui.screen('pause'); }, resume() { ui.screen('play'); }, retry() { if (S.online) { ui.screen('play'); return S.online.act('retry'); } retry(); }, quit() { if (S.online) return S.online.quit(); home(); },
-  skip() { save.open[S.chapter.id + 1] = 1; keep('save', save); S.fails = 0; play(S.chapter.id + 1); }, next() { if (S.online) return S.online.act('next'); if (S.chapter.id >= CHAPTERS.length) { ui.toast('الفصل الرابع: البط والسمچ المفترس... بالطريق'); return; } play(S.chapter.id + 1); },
+  skip() { save.open[S.chapter.id + 1] = 1; keep('save', save); S.fails = 0; play(S.chapter.id + 1); }, next() { if (S.online) return S.online.act('next'); if (S.chapter.id >= CHAPTERS.length) { ui.toast('الفصل الخامس: بعده يتخمّر... بالطريق'); return; } play(S.chapter.id + 1); },
   pick() { S.from = ui.at; dress(); ui.screen('pick'); world.poolShift = -4.6; world.wantNear = 0.66; turnToMe(); }, 'pick-done'() { const n = document.querySelector('#myName').value.trim().slice(0, 12); me.name = n; keep('me', me); world.poolShift = SHIFT(); world.wantNear = 1; if (S.online) { S.online.act('me'); ui.faces(me); ui.screen('room'); } else home(); },
 };
 function sheetSolo() { ui.chapters(document.querySelector('#solo .chapters'), save, (id, shut) => { if (shut && !save.open[id]) { save.open[id] = 1; keep('save', save); ui.toast('مستعجل؟ يلا فتحناه إلك'); noise.sound('pop'); sheetSolo(); return; } ears(); play(id); }); for (const b of document.querySelectorAll('#soloWho button')) { b.classList.toggle('on', (b.dataset.v === 'one') === !!S.alone); b.onclick = () => { S.alone = b.dataset.v === 'one'; keep('solo', b.dataset.v); noise.sound('tap'); sheetSolo(); }; } }
