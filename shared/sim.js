@@ -276,13 +276,13 @@ export class Run {
     const wet = this.flying ? 0.05 : 1, still = this.done ? 3 : 1, dx = Math.cos(this.dir), dy = Math.sin(this.dir), sx = v.x - mean.x * (sits ? 0.2 : this.done ? 0 : 1), sy = v.y - mean.y * (sits ? 0.2 : this.done ? 0 : 1), slow = (RAFT.drag * (1 + (1 - this.air) * 1.3 + hang * 0.13) * (sits ? 2.4 : 1) * still + RAFT.dragFast * Math.hypot(sx, sy)) * wet;
     let ax = -sx * slow, ay = -sy * slow; if (dog) { const side = sx * dy - sy * dx; ax -= dy * side * 1.7; ay += dx * side * 1.7; } // the tail is a rudder: no slipping sideways
     const slope = clamp((river.high(this.s - 1) - river.high(this.s + 1)) / 2, 0, 0.2); ax += dx * slope * 4.5 * wet; ay += dy * slope * 4.5 * wet;
-    const blow = this.wind(this.s) + this.pull(this.s, this.d); if (blow) { ax += dy * blow; ay -= dx * blow; } for (const f of river.falls) if (this.s >= f.s && this.s < f.s + 5 && !this.flying) { const k = 1 - (this.s - f.s) / 5; ax += dx * 5 * k; ay += dy * 5 * k; } // the water that comes down pushes on
+    const blow = this.wind(this.s) + this.suck(this.s, this.d); if (blow) { ax += dy * blow; ay -= dx * blow; } for (const f of river.falls) if (this.s >= f.s && this.s < f.s + 5 && !this.flying) { const k = 1 - (this.s - f.s) / 5; ax += dx * 5 * k; ay += dy * 5 * k; } // the water that comes down pushes on
     body.applyImpulse({ x: ax * RAFT.mass * dt, y: ay * RAFT.mass * dt }, true); body.applyTorqueImpulse(-(w - curl * wet * (sits ? 0.1 : 1)) * (RAFT.spinDrag * (sits ? 6 : dog ? 3.5 : 1) * still + RAFT.spinDragFast * Math.abs(w)) * (wet < 1 ? 0.15 : 1) * RAFT.inertia * dt, true);
     if (this.leader >= 0 && !this.done) { const off = wrap(this.dir + Math.PI - this.angle({ a: crew[this.leader].mid })); body.applyTorqueImpulse(clamp(off * SOLO.keep - (w - curl) * SOLO.calm, -SOLO.most, SOLO.most) * RAFT.inertia * wet * dt, true); } // the friends turn it back
   }
   /** wind over the hanging channel: always towards the side that is open */
   /** water that runs over an open edge takes along whoever comes near it */
-  pull(s, d) { const side = Math.sign(d) || 1, k = this.chapter.pull ?? 0; return k && !this.flying && this.open(s, side) ? side * k * clamp((Math.abs(d) - this.river.half(s) + 3.6) / 2.6) : 0; }
+  suck(s, d) { const side = Math.sign(d) || 1, k = this.chapter.suck ?? 0; return k && !this.flying && this.open(s, side) ? side * k * clamp((Math.abs(d) - this.river.half(s) + 3.6) / 2.6) : 0; }
   wind(s) { let a = 0; for (const q of this.winds) if (s > q.s - 3 && s < q.s + q.len + 3) { const g = (this.chapter.gaps ?? []).map((o) => ({ side: o.side, far: Math.max(o.from - s, s - o.to, 0) })).sort((m, n) => m.far - n.far)[0]; a += (g?.side ?? 1) * gust(q, this.time) * q.push * clamp(1 - (g?.far ?? 0) / 4); } return a; }
   /** puts everything that moves by itself where it will be at the end of this step */
   #move(dt, c) {

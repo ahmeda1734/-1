@@ -23,7 +23,7 @@ function hedge(at0, d0, at1, d1, { r = 1.05, dry = [], weak = false } = {}) {
 
 /** `half` is half the water's width, `thorns` where iron spikes stick out of a bank ([from, to, side]; -1 left, 1 right), `beans` where beans lie, `hunt` what
  * comes from behind; `rough` how much a knock spills here, `warm` how many seconds the pot stays warm, `toll` what a burst
- * costs, `feed` how much a bean from the river gives back */
+ * costs, `feed` how much a bean from the river gives back, `suck` how hard an open edge draws the raft over it */
 const STORY = [
   {
     id: 1, name: 'استلام الجدر', warm: 460, rough: 1.5, toll: 1.5, look: 'morning',
@@ -95,7 +95,7 @@ const STORY = [
     ],
   },
   {
-    id: 4, name: 'العرس الغلط', warm: 760, rough: 1.5, toll: 1, feed: 0.4, pull: 1.5, look: 'night',
+    id: 4, name: 'العرس الغلط', warm: 760, rough: 1.5, toll: 0.8, feed: 0.45, suck: 1.5, look: 'night',
     course: [
       { len: 26, half: 7, run: 1, name: 'gate', beans: [[8, 24]] },
       { len: 40, turn: 62, half: 6.4, run: 1.9, bank: 'quay', name: 'lights', thorns: [[13, 34, -1]], beans: [[2, 36]] },
