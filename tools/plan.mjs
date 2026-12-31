@@ -60,7 +60,8 @@ const SAY = {
       ['gallery', 'رماية البط', 'أربع صفوف بط حديد، كل صف عكس الثاني. اعبروا بين بطة وبطة', 2],
       ['ships', 'سفينتين القراصنة', 'السفينة تكنس النهر. فوتوا من جوّاها وهي طايرة', 2],
       ['carousel', 'دوّامة الخيل', 'أذرع بمسامير تفتر. ادخلوا بين ذراعين وافتروا وياها', 3],
-      ['hop', 'الطفرة الصدگ', 'وره النطّاطة رولة شوك. بلا سرعة توگعون بنصها', 3],
+      ['rails', 'مجرى بلا سياج', 'الحافة مفتوحة والمي يسحبكم إلها. اللي يطلع... يوگع', 3],
+      ['leap1', 'الطفرة الصدگ', 'المجرى مگطوع! بلا سرعة توگعون بالوادي', 3],
       ['fork', 'عوائل لو شباب؟', 'يسرة شباب: مناشير وفاصوليا هواي. يمنة عوائل: أهدى وأبطأ', 2],
       ['march', 'الغرفة الماشية', 'بوابة شوك گدامكم وبوابة وراكم، وتمشون بنصهم. لا تسرعون ولا تبطؤون', 3],
       ['hush', 'البط نايم!', 'ممنوع الضراط! كل ضرطة صوت، والبط إذا گعد ياكل الجدر', 3],
@@ -69,6 +70,7 @@ const SAY = {
       ['pool', 'حوض السمچ', 'سمچ مفترس يطفر من جرف لجرف ويعض النجادة. سدّوا الثگب!', 3],
       ['double', 'طفرة، بط، طفرة', 'تطيرون، تنزلون بين البط، وترجعون تطيرون', 3],
       ['storm', 'كلشي يفتر', 'سفينة ودوّامة وسفينة، بلا نفس', 3],
+      ['leap3', 'طفرتين ورا بعض', 'مگطوع مرتين: تنزلون، وترجعون تطيرون', 3],
       ['slide2', 'الزحليگة الچبيرة', 'نزول ١٨ متر، والبطة وراكم، وآخرها طفرة برّا المدينة', 3],
     ], end: 'العرس الصدگ: ٣ كيلو',
   },
@@ -158,7 +160,7 @@ function draw(c) {
   here(4, 0, `<circle r="3.6" fill="${INK}" opacity=".18" cx=".5" cy=".6"/><circle r="2.9" fill="none" stroke="#F08A1C" stroke-width="1.5"/><circle r="2.9" fill="none" stroke="#FFF0CF" stroke-width="1.5" stroke-dasharray="2.28 2.28"/><circle r="1.3" fill="#C9D2D6" stroke="#8b979c" stroke-width=".25"/><circle r=".95" fill="${RED}"/>${['#F2B233', '#E4442C', '#8C5BD6', '#2F9A94'].map((q, i) => `<circle cx="${Math.sin((i * Math.PI) / 2) * 3.4}" cy="${Math.cos((i * Math.PI) / 2) * 3.4}" r="1.05" fill="${q}" stroke="#fff" stroke-width=".3"/>`).join('')}`);
   const html = [], tag = (x, y, body, cls, more = '') => html.push(`<div class="${cls}" style="left:${f(x)}px;top:${f(y)}px;${more}">${body}</div>`);
   for (const q of c.saves) { const [x, y] = at(q.s, 0); tag(x, y, `<b>⚑</b>چك بوينت ${num(q.n)}`, 'save'); }
-  { const [x, y] = at(4, 0); tag(x + (c.id === 1 ? 92 : -92), y + 6, 'البداية', 'end'); const [u, v] = at(total - 4, 0); tag(u, v, text.end, 'end finish'); }
+  { const [x, y] = at(4, 0); tag(x + (c.id === 1 ? 92 : -92), y + 6, 'البداية', 'end'); const [u, v] = at(total - 4, 0); const room = 40 + text.end.length * 9; tag(Math.max(room, Math.min(W - room, u)), v, text.end, 'end finish'); }
   text.places.forEach(([name, title, why, hard], i) => {
     const [x, y] = spots[i], [mx, my] = at(middle(c, r, name), 0); svg.push(`<path d="M${f(mx)} ${f(my)}L${f(x)} ${f(y)}" stroke="${INK}" stroke-width="2.5" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55"/>`);
     html.push(`<div class="place h${hard}" style="left:${f(x)}px;top:${f(y)}px"><h3><i>${num(i + 1)}</i>${title}</h3><p>${why}</p></div>`);
