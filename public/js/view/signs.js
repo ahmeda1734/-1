@@ -27,7 +27,8 @@ export class Signs {
       for (let k = 0; k < 46; k++) { const px = x + noise(k * 3.7, i) * W, py = y + noise(k * 5.1, i + 9) * H * (k % 3 ? 1 : 0.2), r = 3 + noise(k, 4) * 15; g.fillStyle = k % 2 ? 'rgba(74,48,28,.10)' : 'rgba(255,244,220,.10)'; g.beginPath(); g.ellipse(px, py, r, r * (k % 4 ? 0.5 : 2.2), 0, 0, 7); g.fill(); } g.fillStyle = 'rgba(60,40,25,.55)'; for (const [u, v] of [[24, 24], [W - 24, 24], [24, H - 24], [W - 24, H - 24]]) { g.beginPath(); g.arc(x + u, y + v, 5, 0, 7); g.fill(); } });
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
   }
-  build(group) { this.clear(); if (!this.list.length) return; this.mat.map?.dispose(); this.mat.map = this.#paint(); this.mat.needsUpdate = true; this.mesh = new THREE.Mesh(join2(this.list), this.mat); this.mesh.frustumCulled = false; group.add(this.mesh); this.list = []; this.keys = []; }
+  /** lit: at night the boards shine by themselves */
+  build(group, lit = 0) { this.clear(); if (!this.list.length) return; this.mat.map?.dispose(); this.mat.map = this.#paint(); this.mat.emissive.set('#ffffff'); this.mat.emissiveMap = this.mat.map; this.mat.emissiveIntensity = lit; this.mat.needsUpdate = true; this.mesh = new THREE.Mesh(join2(this.list), this.mat); this.mesh.frustumCulled = false; group.add(this.mesh); this.list = []; this.keys = []; }
   clear() { if (this.mesh) { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); this.mesh = null; } }
 }
 /** like join, but these parts keep where they are on the picture */
