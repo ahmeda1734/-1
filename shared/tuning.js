@@ -49,6 +49,11 @@ export const FIRE = { fuse: 0.32, calm: 0.5 };
 /** what comes from behind: faster when it has been left more than `far` metres behind, so that it is always in the picture; within `breath`
  *  metres it slows down to `spare` of its speed, so that a near thing happens more often than a catch */
 export const CHASE = { far: 4.2, eager: 0.5, more: 3.2, body: 0.7, breath: 2.4, spare: 0.72 };
+/** the springboard: `lift` metres a second upwards for each metre a second of run-up, `base` on top, never more than `most`; slower than `least` it only bobs */
+export const RAMP = { base: 1.2, lift: 0.95, most: 7.6, least: 2, over: 0.7 };
+/** where the ducks sleep: how loud a second of gas is (hot gas is louder), how fast it is forgotten; at 1 they wake up */
+export const HUSH = { loud: { 1: 1.15, 2: 0.95, 3: 0.8, 4: 0.7 }, hot: 0.9, calm: 0.3 };
+export const BITE = { rest: 1.5, fling: 2.6 };
 export const BOOM = { zone: 9, still: 1.15, wait: 0.9, ram: 2.6 };
 export const ABILITY = {
   buffalo: { last: 3, wait: 15 }, donkey: { last: 0.5, wait: 12 }, sheep: { last: 6, wait: 17 }, dog: { last: 5, wait: 15 },

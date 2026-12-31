@@ -8,6 +8,10 @@ const stake = (at, d) => ({ k: 'stake', at, d, r: 0.34 });
 /** a palm trunk full of nails */
 const burr = (at, d) => ({ k: 'burr', at, d, r: 0.72 });
 const food = (at, d, kind) => ({ k: 'food', at, d, kind });
+/** a springboard and the roller full of spikes behind it; `more` rollers one after the other */
+const hop = (at, { d = 0, w = 3.4, far = 5.7, more = 1 } = {}) => [{ k: 'ramp', at, d, w }, ...Array.from({ length: more }, (_, i) => ({ k: 'bar', at: at + far + i * 1.9 }))];
+const belt = (at, dir, v, gap, at0 = 0) => ({ k: 'belt', at, dir, v, gap, at0 }), ship = (at, v, at0 = 0, A = 8, long = 2.7) => ({ k: 'ship', at, v, at0, A, long }), fan = (at, v, { d = 0, R = 7, n = 3, at0 = 0 } = {}) => [{ k: 'fan', at, d, R, n, v, at0 }, pier(at, d, 1.3, 'hub')];
+const fish = (at, dir, every, at0 = 0, d = 0, w = 15) => ({ k: 'fish', at, dir, every, at0, d, w }), sleepers = (at, d, n) => ({ k: 'duck', at, d, n, asleep: true });
 /** a hedge of reeds from one place to another; `dry` lists which clumps are dry (they prick), `weak` ones break when hit fast */
 function hedge(at0, d0, at1, d1, { r = 1.05, dry = [], weak = false } = {}) {
   const n = Math.max(1, Math.round(Math.hypot(at1 - at0, d1 - d0) / (r * 1.5))), list = [];
@@ -87,16 +91,53 @@ const STORY = [
       { len: 28, turn: 52, half: 9, run: 1.3, edge: 'mud', name: 'home' },
     ],
   },
+  {
+    id: 4, name: 'العرس الغلط', warm: 900, rough: 1.4, toll: 0.6, look: 'night',
+    course: [
+      { len: 26, half: 7, run: 1, name: 'gate', beans: [[8, 24]] },
+      { len: 40, turn: 62, half: 6.4, run: 1.9, bank: 'quay', name: 'lights', thorns: [[13, 34, -1]], beans: [[2, 36]] },
+      { len: 26, turn: -10, half: 6.4, run: 2.2, bank: 'quay', name: 'spring', things: [{ k: 'ramp', at: 22.6, d: 0, w: 3.4, need: 4 }], beans: [[4, 18]] },
+      { len: 18, fall: 1.4, half: 6.8, run: 2.4, bank: 'quay', name: 'splash' },
+      { len: 38, turn: -50, half: 7, run: 1.5, bank: 'quay', name: 'row', things: [belt(20, 1, 1.7, 11.8)], beans: [[4, 34]] },
+      { len: 24, turn: -18, half: 7.2, run: 0.9, bank: 'quay', save: 1, name: 'save1' },
+      { len: 70, turn: -34, half: 7.4, run: 1.5, bank: 'quay', name: 'gallery', things: [belt(13, 1, 2, 11.2), belt(28, -1, 2.3, 11, 1.3), belt(43, 1, 2.6, 11, 2.2), belt(57, -1, 2.2, 10.6, 0.7)], beans: [[4, 66]] },
+      { len: 64, turn: 100, half: 6.6, run: 1.9, bank: 'quay', name: 'ships', things: [ship(17, 1), ship(45, 1.12, 1.6)], thorns: [[26, 37, -1]], beans: [[4, 60]] },
+      { len: 24, turn: 10, half: 7.2, run: 0.9, bank: 'quay', save: 2, name: 'save2' },
+      { len: 72, half: 9.2, run: 1.3, bank: 'quay', name: 'carousel', things: [...fan(19, 0.6), ...fan(52, -0.66, { at0: 1 })], beans: [[3, 68]] },
+      { len: 32, half: 6.2, run: 2.2, bank: 'quay', name: 'hop', things: hop(13), beans: [[2, 10]] },
+      { len: 36, turn: -112, half: 6, run: 2, bank: 'quay', name: 'hook', thorns: [[7, 31, 1]], beans: [[4, 32]] },
+      { len: 24, turn: -6, half: 7.2, run: 0.9, bank: 'quay', save: 3, name: 'save3' },
+      { len: 70, turn: 6, half: 11, run: 1.6, bank: 'quay', name: 'fork', things: [{ k: 'isle', at: 10, len: 48, d0: 0.4, d1: -0.4, w: 2.1, look: 'quay' }, { k: 'saw', at: 23, d: -6.4, A: 3, v: 1.2, lane: [-11, -1.8] }, { k: 'saw', at: 43, d: -6.6, A: 3, v: -1.35, lane: [-11, -2.4] }, { k: 'rotor', at: 33, d: 6.4, len: 5, w: 1.1, v: 0.7 }], beans: [[6, 64], [8, 60]] },
+      { len: 84, turn: 122, half: 5.9, run: 2.7, bank: 'quay', name: 'march', things: [{ k: 'march', at: 11, len: 60, v: 3.5, gap: 12 }, burr(28, -2.6), burr(43, 2.6), burr(58, -2.5)], beans: [[2, 80]] },
+      { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 4, name: 'save4' },
+      { len: 74, turn: -122, half: 7, run: 3.1, edge: 'reed', name: 'hush', things: [{ k: 'hush', at: 4, len: 66 }, burr(20, -3), burr(37, 3), burr(54, -3), sleepers(12, 5.2, 2), sleepers(25, -5.3, 2), sleepers(40, -5.4, 2), sleepers(54, 5.3, 2), sleepers(67, -5, 1)], beans: [[2, 70]] },
+      { len: 88, turn: 74, half: 6.3, run: 2.2, edge: 'reed', name: 'hunt', hunt: { kind: 'swan', at: 3, len: 82, v: 4.9, gap: 13 }, things: [burr(13, 2.6), ...hop(36), burr(61, -2.6), burr(76, 2.6)], beans: [[4, 33], [48, 84]] },
+      { len: 24, turn: 18, half: 7.2, run: 0.9, bank: 'quay', save: 5, name: 'save5' },
+      { len: 92, turn: -106, half: 6, run: 1.9, bank: 'quay', name: 'horror', things: [{ k: 'dark', at: 7, len: 78, flash: true }, { k: 'jaws', at: 12, every: 3.8, reach: 4.6 }, { k: 'saw', at: 29, A: 3.5, v: 1.5 }, burr(42, -2.6), { k: 'swing', at: 55, A: 5, v: 1.35, r: 1.1 }, burr(67, 2.6), { k: 'jaws', at: 80, every: 3.4, reach: 4.6, at0: 1.2 }], beans: [[4, 88]] },
+      { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 6, name: 'save6' },
+      { len: 76, turn: 42, half: 8.4, run: 1.7, bank: 'quay', name: 'pool', things: [fish(11, 1, 3.2), fish(21, -1, 2.9, 1), { k: 'whirl', at: 31, d: -4, r: 4.2, v: 2.2 }, fish(33, 1, 3.1, 0.4, 3, 9), fish(44, -1, 2.7, 1.8), { k: 'whirl', at: 53, d: 4, r: 4.2, v: -2.2 }, fish(56, 1, 2.8, 0.9, -3, 9), fish(66, -1, 3, 2)], thorns: [[38, 48, 1]], beans: [[4, 72]] },
+      { len: 74, turn: 56, half: 6.4, run: 2.1, bank: 'quay', name: 'double', things: [...hop(13), belt(37, 1, 2.2, 10.8), ...hop(51)], beans: [[2, 10], [25, 48]] },
+      { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 7, name: 'save7' },
+      { len: 84, turn: -44, half: 9, run: 1.7, bank: 'quay', name: 'storm', things: [ship(15, 1.05, 0, 9.6, 3.2), ...fan(42, 0.74, { at0: 0.5 }), ship(70, 1.15, 1, 9.6, 3.2)], beans: [[3, 80]] },
+      { len: 24, half: 7.2, run: 0.9, bank: 'quay', save: 8, name: 'save8' },
+      { len: 56, turn: 82, half: 6.2, run: 4.6, drop: 6, bank: 'quay', name: 'slide', hunt: { kind: 'swan', at: 3, len: 166, v: 6.2, gap: 13 }, thorns: [[13, 30, -1]], things: [burr(40, 2.6)], beans: [[4, 52]] },
+      { len: 34, half: 6.4, run: 5, drop: 4, bank: 'quay', name: 'slide2', things: hop(12, { far: 6.4, more: 2 }), beans: [[2, 9]] },
+      { len: 56, turn: -124, half: 6.2, run: 4.8, drop: 6, bank: 'quay', name: 'slide3', thorns: [[8, 24, 1], [33, 48, 1]], things: [burr(29, -2.6)], beans: [[3, 52]] },
+      { len: 30, half: 6.4, run: 4.6, drop: 2, bank: 'quay', name: 'last', things: [{ k: 'ramp', at: 26.6, d: 0, w: 4, need: 4 }], beans: [[3, 22]] },
+      { len: 18, fall: 3.4, half: 8, run: 2.4, name: 'out' },
+      { len: 34, turn: 20, half: 10, run: 1.2, name: 'home' },
+    ],
+  },
 ];
 
 /** pieces with things at their metres become a chapter with everything at its place on the map */
 export function lay(c) {
   const river = new River({ ...c, things: [] }), things = [], out = { ...c, length: 0 }; let start = 0, id = 0;
   for (const p of c.course) { for (const q of p.things ?? []) things.push({ ...q, id: id++, s: +(start + q.at).toFixed(2), d: q.d ?? 0, ...(p.name ? { in: p.name } : {}) }); start += p.len; }
-  out.length = start - 6; out.saves = []; out.gaps = []; out.thorns = []; out.hunt = null; const trails = []; start = 0;
-  for (const p of c.course) { if (p.save) out.saves.push({ n: p.save, s: start + p.len * 0.45 }); for (const [a, b, side] of p.open ?? []) out.gaps.push({ from: start + a, to: start + b, side }); for (const [a, b, side] of p.thorns ?? []) out.thorns.push({ from: start + a, to: start + b, side }); for (const [a, b] of p.beans ?? []) trails.push([start + a, start + b]); if (p.hunt) out.hunt = { ...p.hunt, from: start + p.hunt.at, to: start + p.hunt.at + p.hunt.len }; start += p.len; }
-  for (const q of things) { const w = river.put(q.s, q.d); q.x = +w.x.toFixed(2); q.y = +w.y.toFixed(2); q.a = +river.dir(q.s).toFixed(3); q.half = +river.half(q.s).toFixed(2); const m = river.put(q.s, 0); q.mx = +m.x.toFixed(2); q.my = +m.y.toFixed(2); }
-  out.things = things; const real = new River(out), solid = things.filter((q) => ['pier', 'rock', 'stake', 'burr'].includes(q.k) || (q.k === 'reed' && !q.weak)).map((q) => ({ x: q.x, y: q.y, r: q.r })); for (const q of things) { if (q.k === 'whirl') solid.push({ x: q.x, y: q.y, r: q.r * 0.5, soft: true }); if (q.k === 'isle') for (const b of isle(real, q)) solid.push(b); if (q.k === 'wall') for (let e = -q.w + 0.5; e <= q.w - 0.4; e += 0.9) { const w = real.put(q.s, q.d + e); solid.push({ x: w.x, y: w.y, r: 0.5 }); } }
+  out.length = start - 6; out.saves = []; out.gaps = []; out.thorns = []; out.hunts = []; const trails = []; start = 0;
+  for (const p of c.course) { if (p.save) out.saves.push({ n: p.save, s: start + p.len * 0.45 }); for (const [a, b, side] of p.open ?? []) out.gaps.push({ from: start + a, to: start + b, side }); for (const [a, b, side] of p.thorns ?? []) out.thorns.push({ from: start + a, to: start + b, side }); for (const [a, b] of p.beans ?? []) trails.push([start + a, start + b]); if (p.hunt) out.hunts.push({ ...p.hunt, from: start + p.hunt.at, to: start + p.hunt.at + p.hunt.len }); start += p.len; }
+  for (const q of things) { const w = river.put(q.s, q.d); q.x = +w.x.toFixed(2); q.y = +w.y.toFixed(2); q.a = +river.dir(q.s).toFixed(3); q.half = +river.half(q.s).toFixed(2); const m = river.put(q.s, 0); q.mx = +m.x.toFixed(2); q.my = +m.y.toFixed(2); if (q.k === 'march') q.path = Array.from({ length: q.len + 2 }, (_, i) => { const w = river.put(q.s + i, 0); return [w.x, w.y, river.dir(q.s + i)]; }); }
+  out.things = things; const real = new River(out), solid = things.filter((q) => ['pier', 'rock', 'stake', 'burr'].includes(q.k) || (q.k === 'reed' && !q.weak)).map((q) => ({ x: q.x, y: q.y, r: q.r })); for (const q of things) { if (q.k === 'whirl') solid.push({ x: q.x, y: q.y, r: q.r * 0.5, soft: true }); if (q.k === 'isle') for (const b of isle(real, q)) solid.push(b); if (q.k === 'fan') { const w = real.put(q.s, q.d - Math.sign(q.v) * q.R * 0.6); solid.push({ x: w.x, y: w.y, r: q.R * 0.62, soft: true }); } if (q.k === 'wall') for (let e = -q.w + 0.5; e <= q.w - 0.4; e += 0.9) { const w = real.put(q.s, q.d + e); solid.push({ x: w.x, y: w.y, r: 0.5 }); } }
   const way = wayThrough(real, solid), roll = dice(c.id * 77); out.solid = solid; out.cost = way.cost; out.way = way;
   out.beans = trails.flatMap(([a, b]) => { const list = [], swing = (roll() - 0.5) * 1.6, n = Math.round((b - a) / 2.1); for (let i = 0; i <= n; i++) { const s = a + ((b - a) * i) / n, w = real.put(s, way.at(s) + Math.sin((i / n) * Math.PI) * swing); list.push({ s: +s.toFixed(1), x: +w.x.toFixed(2), y: +w.y.toFixed(2) }); } return list; });
   return out;
@@ -108,4 +149,6 @@ export const isleHalf = (q, u) => q.w * Math.sqrt(Math.max(0, Math.sin(Math.PI *
 export const CHAPTERS = STORY.map(lay);
 export const chapterOf = (id) => (id === 0 ? HOME : CHAPTERS.find((c) => c.id === id) ?? CHAPTERS[0]);
 /** the pool at home: a toy while friends arrive, and the first thing a new player touches */
-export const HOME = { id: 0, name: 'البيت', pool: [-4.2, 6.4], length: 1e6, look: 'morning', course: [{ len: 40, half: 5.4, run: 0 }], things: [{ k: 'whirl', x: 0, y: 1, s: 1, d: 0, r: 9, v: 0.55 }, { k: 'duck', x: -3.2, y: 4.6, s: 4.6, d: -3.2, n: 1 }, { k: 'duck', x: 3, y: 5, s: 5, d: 3, n: 1 }], beans: [], saves: [], gaps: [], thorns: [], hunt: null, solid: [] };
+export const HOME = { id: 0, name: 'البيت', pool: [-4.2, 6.4], length: 1e6, look: 'morning', course: [{ len: 40, half: 5.4, run: 0 }], things: [{ k: 'whirl', x: 0, y: 1, s: 1, d: 0, r: 9, v: 0.55 }, { k: 'duck', x: -3.2, y: 4.6, s: 4.6, d: -3.2, n: 1 }, { k: 'duck', x: 3, y: 5, s: 5, d: 3, n: 1 }], beans: [], saves: [], gaps: [], thorns: [], hunts: [], solid: [] };
+/** which of a chapter's hunters is at this metre of the river */
+export const hunterAt = (c, s) => c.hunts?.find((h) => s >= h.from - h.gap - 0.1 && s <= h.to + 0.1) ?? null;

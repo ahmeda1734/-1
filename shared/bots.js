@@ -1,20 +1,28 @@
 // Friends made of code: they hold a seat when nobody does, and they test every chapter before people see it.
 import { BOOM, FART, JUMP, RAFT, WALK } from './tuning.js';
 import { clamp, wrap } from './river.js';
-import { DEADLY, LOW, MOVES, gapTo, parts } from './movers.js';
+import { BITES, DEADLY, LOW, MOVES, deepOf, gapTo, gatesAt, parts } from './movers.js';
 
 const PILOTS = new WeakMap(), WIDE = RAFT.ring + 0.22;
 /** One pair of eyes for all bots of a raft: looks down the river a few times a second and says how the raft should move now. */
 export class Pilot {
   /** `blur` 0 = sees everything as it is; people misjudge when a thing will be where, and how fast is wise */
-  constructor(run, { blur = 0, dice = Math.random } = {}) { this.run = run; this.blur = blur; this.dice = dice; this.wrong = { t: 0, d: 0, v: 0, till: 0, bold: false }; this.next = 0; this.go = { d: 0, v: 3 }; this.x = this.y = 0; this.stop = false; this.sure = 0; this.far = { s: 0, at: 0 }; this.out = 0; this.runup = 0; this.ahead = (run.chapter.things ?? []).filter((q) => MOVES.has(q.k)).sort((a, b) => a.s - b.s); }
+  constructor(run, { blur = 0, dice = Math.random } = {}) { this.run = run; this.blur = blur; this.dice = dice; this.wrong = { t: 0, d: 0, v: 0, till: 0, bold: false }; this.next = 0; this.go = { d: 0, v: 3 }; this.x = this.y = 0; this.stop = false; this.sure = 0; this.far = { s: 0, at: 0 }; this.out = 0; this.runup = 0; const all = run.chapter.things ?? []; this.ramps = all.filter((q) => q.k === 'ramp'); this.walks = all.filter((q) => q.k === 'march'); this.ahead = all.filter((q) => MOVES.has(q.k) && q.k !== 'march' && !(q.k === 'bar' && this.ramps.some((r) => q.s > r.s && q.s - r.s < 14))).sort((a, b) => a.s - b.s); }
   think() {
     const run = this.run; if (run.time < this.next && run.time >= this.next - 0.2) return; this.next = run.time + 0.1; const { river, s, d } = run, e0 = this.wrong; if (this.blur && run.time > e0.till) { const r = () => (this.dice() + this.dice() - 1) * this.blur; Object.assign(e0, { t: r() * 0.7, d: r() * 1.7, v: r() * 1.8, till: run.time + 1 + this.dice() * 2.5, bold: this.dice() < 0.3 * this.blur }); } const v = run.body.linvel(), c = Math.cos(run.dir), i = Math.sin(run.dir), on = v.x * c + v.y * i, side = v.x * i - v.y * c;
     if (run.chapter.pool) { this.x = -run.body.translation().x * 0.3; this.y = -run.body.translation().y * 0.3; return; }
     let bend = 0; for (let k = 2; k < 17; k += 3) bend = Math.max(bend, Math.abs(river.get(river.B, s + k))); let top = Math.min(7.2, bend > 0.004 ? Math.sqrt(3.1 / bend) : 9), tight = 9; for (let k = 0; k < 12; k += 3) tight = Math.min(tight, river.half(s + k)); if (tight < 5.4) top = Math.min(top, 5.6); let sharp = false; for (let k = 0; k < 13; k += 3) if (river.thorn(s + k, -1) || river.thorn(s + k, 1)) sharp = true; if (sharp || run.sharp.some((o) => o.s > s && o.s - s < 14)) top = Math.min(top, 5.2);
     const look = 3 + Math.max(0, on) * 0.75; let td = run.way.at(s + look) + e0.d, wait = false; top += e0.v;
     // what moves by itself: when to be there, and on which side
-    const q = this.ahead.find((o) => o.s > s - (o.k === 'doors' ? 0.8 : 2.2) && o.s - s < 15); if (q) { const plan = e0.bold ? { d: td, v: top } : this.#thread(q, s, d, on, top); if (plan) { td = plan.d; top = Math.min(top, plan.v); } else { wait = true; td = d; top = Math.min(top, (q.s - 5.6 - s) * 0.7); } }
+    const q = this.ahead.find((o) => o.s > s - (o.k === 'doors' ? 0.8 : 2.2 + deepOf(o)) && o.s - s < 15 + deepOf(o)); if (q) { const plan = e0.bold ? { d: td, v: top } : this.#thread(q, s, d, on, top); if (plan) { td = plan.d; top = Math.min(top, plan.v); } else { wait = true; td = d; top = Math.min(top, (q.s - deepOf(q) - 5.6 - s) * 0.7); } }
+    // walking gates: in behind one, and then as fast as they are
+    const w = this.walks.find((o) => s > o.s - 16 && s < o.s + o.len + 1); if (w) {
+      const g = gatesAt(w, run.time + this.wrong.t * 0.4).map((o) => o.u).sort((a, b) => a - b), at = s - w.s, front = g.find((u) => u > at) ?? 99, back = g.filter((u) => u <= at).at(-1) ?? front - w.gap; td = run.way.at(s + 3) + e0.d * 0.5;
+      if (at < -2.4) { const next = g.filter((u) => u < w.gap).at(-1) ?? 0, go = next > 3.4 + e0.v * 0.6 && next < w.gap - 4.4; wait = !go; top = go ? Math.min(6, w.v + 2) : (-4.9 - at) * 0.9; } else top = clamp(w.v + ((front + back) / 2 - at + e0.v * 0.5) * 1.3, 0.5, 6.5);
+    }
+    // a springboard: the run-up is everything; too slow, and it is back for another
+    const j = this.ramps.find((o) => o.s > s && o.s - s < 17); if (j) { td = clamp(td, j.d - j.w + 0.6, j.d + j.w - 0.6); const need = j.need ?? 6; if (j.s - s < 3.4 && on < need - 1.4 + e0.v * 0.4 && !e0.bold) this.runup = 2; if (this.runup === 2 && (j.s - s > 9.5 || on > need)) this.runup = 0; top = this.runup === 2 ? -3 : Math.max(top, j.top ?? 8.2) + e0.v * 0.6; }
+    const hush = run.quiet?.find((o) => s > o.s - 1 && s < o.s + o.len); this.hush = !!hush && !run.awake; if (this.hush) top = Math.min(top, river.run(s) * 1.05);
     const boom = run.booms.find((b) => b.state === 0 && b.s > s); if (boom && boom.s - s < 17) top = Math.min(top, Math.max(boom.s - s < BOOM.zone - 0.5 ? 0.5 : 1.4, (boom.s - s - 7) * 0.8));
     const weak = run.solid.find((o) => o.kind === 'weak' && !o.gone && o.s > s && o.s - s < 24); if (weak) { const n = run.food.findIndex((f) => f.kind === 'lablabi' && weak.s - f.s < 30 && f.s < weak.s), f = run.food[n], far = weak.s - s; if (run.turbo > 0) { if (far < 3.4 && on < 2.5) this.runup = 1; if (far > 9) this.runup = 0; top = this.runup ? -3 : 12; } else if (f && !run.taken.has(1000 + n)) { top = clamp((f.s - s) * 1.2, -3, 4); td = f.d; } else { if (far < 3.4 && on < 2.5) this.runup = 1; if (far > 13) this.runup = 0; top = this.runup ? -3 : 9; } }
     const b = run.bridges.find((o) => o.s > s - 0.5); if (b && b.s - s < 34) { const f = run.food.find((o) => o.kind === 'bagilla' && Math.abs(o.s - b.s) < 40); if (run.feast) { top = Math.min(top, b.s - s > JUMP.far - 1.5 ? 4 : 1); td = 0; } else if (f) { const ready = !run.taken.has(1000 + run.food.indexOf(f)); if (s > f.s - 12) { top = ready ? clamp((f.s - s) * 0.9, -3, 3) : clamp((f.s - 5 - s) * 0.7, -2, 2); td = f.d; } } }
@@ -25,9 +33,9 @@ export class Pilot {
   }
   /** tries speeds and places until one goes through without touching */
   #thread(q, s, d, on, top) {
-    const wide = DEADLY.has(q.k) ? RAFT.bottom + RAFT.bottomR + 0.1 : WIDE, { river } = this.run, left = -(q.half - river.thorn(q.s, -1) - wide - 0.1), right = q.half - river.thorn(q.s, 1) - wide - 0.1, far = q.s - s, home = this.run.way.at(q.s), was = this.go.id === q.id ? this.go : null; let best = null; const T = this.run.time + this.wrong.t;
-    for (const v of [Math.max(1.4, on), 1.8, 2.8, 4, 5.4, top]) { if (v > top + 0.3) continue; for (let k = -4; k <= 4; k++) {
-      const to = (left + right) / 2 + (k / 4) * ((right - left) / 2); if (far > 0.5 && Math.abs(to - d) / Math.max(0.4, (far - 1.5) / v) > 3) continue; let room = 9; for (let f = -wide - 0.5; f <= wide + 0.5; f += 0.8) { const at = (far + f) / v; if (at < 0) continue; for (const p of parts(q, T + at)) if (p.h < LOW) room = Math.min(room, gapTo(p, to, f) - wide); if (room < 0) break; }
+    const deep = deepOf(q), wide = DEADLY.has(q.k) || BITES.has(q.k) ? RAFT.bottom + RAFT.bottomR + 0.1 : WIDE, low = BITES.has(q.k) ? 1.6 : LOW, { river } = this.run, left = q.lane ? q.lane[0] + wide + 0.1 : -(q.half - river.thorn(q.s, -1) - wide - 0.1), right = q.lane ? q.lane[1] - wide - 0.1 : q.half - river.thorn(q.s, 1) - wide - 0.1, far = q.s - s, home = q.k === 'fan' ? q.d + Math.sign(q.v) * (Math.min(q.half, q.R + 1.6) + 1) / 2 : this.run.way.at(q.s), was = this.go.id === q.id ? this.go : null; let best = null; const T = this.run.time + this.wrong.t;
+    for (const v of deep ? [Math.max(1.6, on), 2.2, 2.8, 3.4, 4, 4.6] : [Math.max(1.4, on), 1.8, 2.8, 4, 5.4, top]) { if (v > top + 0.3) continue; for (let k = -4; k <= 4; k++) {
+      const to = (left + right) / 2 + (k / 4) * ((right - left) / 2); if (deep && (to - q.d) * Math.sign(q.v) < 3.6) continue; if (far > 0.5 + deep && Math.abs(to - d) / Math.max(0.4, (far - 1.5) / v) > 3) continue; let room = 9; for (let f = -wide - deep - 0.5; f <= wide + deep + 0.5; f += deep ? 1.1 : 0.8) { const at = (far + f) / v; if (at < 0) continue; for (const p of parts(q, T + at)) if (p.h < low) room = Math.min(room, gapTo(p, to, f) - wide); if (room < 0) break; }
       if (room < 0.05) continue; const cost = Math.abs(to - home) * 0.16 + Math.abs(v - top) * 0.35 + Math.abs(to - d) * 0.12 - Math.min(room, 1.6) * 1.3 - (was && Math.abs(was.d - to) < 1 ? 0.5 : 0); if (!best || cost < best.cost) best = { cost, d: to, v, id: q.id };
     } } if (best) this.go = best; return best;
   }
@@ -52,11 +60,12 @@ export class Bot {
     if (run.feast?.near) { if (p.t < 0 && this.wait <= 0) run.press(this.i, null); if (p.heat > 0.9) { run.release(this.i); this.wait = 0.7; } return; }
     // late eyes: what they act on is what was there a moment ago
     this.seen.push([run.time, eyes.x, eyes.y]); const late = run.time - (0.42 * (1 - this.skill) + 0.05); while (this.seen.length > 1 && this.seen[1][0] <= late) this.seen.shift(); const [, x, y] = this.seen[0];
-    this.#push(run, p, x, y, 1.15);
+    this.#push(run, p, x, y, eyes.hush ? 1.7 : 1.15, eyes.hush && run.noise > 0.42 + 0.35 * (1 - this.skill));
   }
   /** goes to the place in the own part from where a push helps most, and pushes when it is worth it */
-  #push(run, p, x, y, least) {
+  #push(run, p, x, y, least, quiet = false) {
     const size = Math.hypot(x, y), to = wrap(Math.atan2(y, x) + Math.PI - run.body.rotation() + this.off), rel = clamp(wrap(to - p.mid), -(p.wide - WALK.margin), p.wide - WALK.margin), best = p.wide > 3 || run.leader === this.i ? to : p.mid + rel, fit = Math.cos(wrap(best - to)), now = Math.cos(wrap(p.a - to));
+    if (quiet) { if (p.t >= 0) { run.release(this.i); this.wait = 0.25; } return; }
     if (p.t >= 0) { run.aim(this.i, run.seen(best)); if (size * Math.max(fit, 0) < least * 0.45 || fit < 0.5 || p.heat > this.till) { run.release(this.i); this.wait = p.heat > this.till ? 0.5 + 0.5 * this.dice() : 0.08 + 0.2 * this.dice() * (1.2 - this.skill); this.off = (this.dice() - 0.5) * 1.5 * (1 - this.skill); this.till = 0.62 + 0.3 * this.dice() + (this.dice() < (1 - this.skill) * 0.16 ? 0.5 : 0); } return; }
     if (this.wait > 0 || p.lock > 0 || fit < 0.68 || size * fit < least || p.heat > 0.55) return; void now; run.press(this.i, run.seen(best));
   }
