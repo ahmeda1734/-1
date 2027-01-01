@@ -196,11 +196,11 @@
 أكثر المواقع ما تنفتح من هالجهاز، فاللي هنا من ملخصات البحث، مو من قراية الصفحات كاملة. وماكو شي منسوخ.
 
 - [It Takes Two](https://gamespot.com/articles/josef-fares-it-takes-two-is-co-op-because-i-like-to-f-k-with-the-players-minds/1100-6488262/): ما تعيد ولا لعبة رئيسية من مرحلة لمرحلة، والتحكم الواحد يجمعها. منها القاعدتين.
-- [Super Mario Odyssey](https://time.com/4997917/super-mario-odyssey-nintendo-switch/): قدرات هواي يجمعها شي واحد: تصير شي ثاني.
+- [Super Mario Odyssey](https://time.com/4997917/super-mario-odyssey-nintendo-switch/): قدرات هواية يجمعها شي واحد: تصير شي ثاني.
 - [ألعاب الصيد وأنواعها](https://davideaversa.it/blog/game-design-taxonomy-fishing-mini-games/): شد، أرخي، ولا تگطع الخيط. إحنا گلبناها: اللاعب هو السمچة.
 - [Doodle Jump](https://148apps.com/news/app-store-insiders-igor-pusenjak-president-lima-sky-creators-doodle-jump): إيد وحدة وجولات قصيرة. منها الكروش.
 - [البطاطا الحارة](https://en.wikipedia.org/wiki/Hot_potato) و[نسخة ماريو](https://www.mariowiki.com/Lit_Potato): الخطر بالشي نفسه، والخلاص إنك تعطيه لغيرك. منها الصخلة.
-- [Katamari Damacy](https://gamedeveloper.com/design/postmortem-the-singular-design-of-namco-s-katamari-damacy-2004-): كرة تكبر بالي تلزگ بيها، والحجم هو المتعة.
+- [Katamari Damacy](https://gamedeveloper.com/design/postmortem-the-singular-design-of-namco-s-katamari-damacy-2004-): كرة تكبر باللي يلزگ بيها، والحجم هو المتعة.
 - [نومة السطح ببغداد](https://www.sayidaty.net/node/753306): أسرّة حديد، مروحة، تلفزيون، ورگي مبرّد.
 - [أربع خطوات نينتندو](https://www.nintendolife.com/news/2015/03/video_nintendos_four_step_stage_design_is_why_you_love_super_mario_games_so_much): تعلّم، كبّر، اگلب، اختم.
 - [Getting Over It](https://gamedeveloper.com/design/designer-interview-the-aesthetics-of-frustration-in-i-getting-over-it-i-): اللي يلوم نفسه يرجع، واللي يلوم التحكم يطلع.

@@ -61,7 +61,8 @@ Hold = gas that does not stop, the raft goes at once; let go = it ends. Sliding 
 ring (a quarter with four people). Held too long the bottom swells, trembles, turns red and bangs. No arrow, no charging, no aiming:
 that was the first version and the owner did not like it («Angry Birds»).
 No finger, no gas: an iPhone sometimes never says that a finger left, so `input.js` counts the fingers from every touch event (`test/finger.test.js`).
-Do not go back to pointer events for touch, and keep `apple-mobile-web-app-status-bar-style` at `default`: the see-through bar cuts the home-screen app above and below.
+Do not go back to pointer events for touch, and keep `apple-mobile-web-app-status-bar-style` at `default`: the see-through bar cuts the home-screen app below.
+On an iPhone nothing may be pinned to the screen (`position: fixed`): it turns the clock's strip and the browser's bar into flat colour. What covers the whole glass uses `inset: var(--all)`; buttons stay inside the page. Read `public/js/screen.js` before touching the layout.
 
 ## Death, as the owner asked for it
 
