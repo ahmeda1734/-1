@@ -181,7 +181,7 @@ function dress() { document.querySelector('#myName').value = me.name; ui.cast(me
 
 // ---- the glass of the phone ----------------------------------------------------------------------------------------------
 /** An icon put on the home screen with the old see-through bar: the iPhone hides the top of the page under the clock and tells a page that ends that much too early below. Then the picture goes on below, the buttons stay where they are seen, and both strips are as the water is. Only putting the icon there anew heals it. */
-function fill() { const clock = document.querySelector('#notch').offsetHeight, short = Math.max(screen.width, screen.height) - innerHeight, old = navigator.standalone && innerHeight > innerWidth && clock > 20 && short > 0 && short <= clock + 2, root = document.documentElement; root.style.setProperty('--more', old ? `${short}px` : '0px'); root.classList.toggle('old', old); }
+function fill() { const clock = document.querySelector('#notch').offsetHeight, short = Math.max(screen.width, screen.height) - innerHeight, old = navigator.standalone === true && innerHeight > innerWidth && clock > 20 && short > 0 && short <= clock + 2, root = document.documentElement; root.style.setProperty('--more', old ? `${short}px` : '0px'); root.classList.toggle('old', old); }
 /** above the picture stands the clock of the phone: its strip takes the colour of the sky */
 function sky(colour) { document.documentElement.style.setProperty('--sky', colour); document.querySelector('meta[name=theme-color]').content = colour; }
 
