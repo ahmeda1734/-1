@@ -25,7 +25,7 @@ node tools/people.mjs [chapter] [players] [tries] [clumsy]   # how often clumsy 
                                 # difficulty; players 5 = one person with three friends played by the phone; a good player is 0.25, an average one 0.5
 node tools/bots.mjs [chapter]   # good players: can it be done, how long does it take, where does it hurt
 node tools/plan.mjs OUT [chapter…]   # the plan of every chapter as a picture, drawn from the game's own numbers
-node tools/chapter5.mjs [OUT]    # the climb of chapter five, drawn by hand: the idea of it, not its numbers
+node tools/chapter5.mjs [OUT]    # the seven places of chapter five, drawn by hand: the idea of it, not its numbers
 node tools/film.mjs …           # pictures and clips with sound of any moment, without a phone; usage at its top
 node tools/preview.mjs OUT       # the page as a folder that plays alone, for a private link
 node tools/animals.mjs [name…]  # sculpts public/models/*.glb
@@ -75,7 +75,7 @@ nothing taken); friends played by the phone come only when somebody asks for the
 
 ## Adding
 
-- **A chapter**: first its plan as a picture (`SAY` in `tools/plan.mjs`), shown to the owner. Then an entry in `STORY`
+- **A chapter**: its own feel and its own obstacles, nothing brought back from an earlier one (the owner's wish of 2027-01-01). First its plan as a picture (`SAY` in `tools/plan.mjs`), shown to the owner. Then an entry in `STORY`
   (`shared/chapters.js`), its name and lines in `say.js`, what stands along it in `land.js`, its picture with `tools/pictures.mjs`.
   Then `tools/bots.mjs`, `tools/people.mjs` and `npm test`: every chapter must be finishable, and each harder than the one before.
   `rough` says how much a knock spills in that chapter, `toll` how much a burst costs: the finest screws for the difficulty.
