@@ -34,7 +34,8 @@ export class World {
   }
   /** everything a picture needs: the animals, the matters, the skies, and the letters on the signs */
   async ready(names, base) { const img = new URL('../img/', new URL(base, location.href)).href; await Promise.all([readyCast([...new Set([...names, 'duck'])], base), readyMatter(img), ...Object.values(LOOKS).map((l) => readySky(l.sky, img)), document.fonts.load('40px Lalezar', 'سيطرة').catch(() => {}), document.fonts.load('700 40px Tajawal', 'سيطرة').catch(() => {})]); }
-  resize() { const w = innerWidth, h = innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); const a = this.camera.aspect = w / h; this.fov = a < 0.8 ? 62 : a < 1.3 ? 56 : 50; this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); }
+  /** as large as the canvas really is: an app on the home screen is told a wrong height now and then */
+  resize() { const c = this.renderer.domElement, w = this.wide = c.clientWidth || innerWidth, h = this.high = c.clientHeight || innerHeight; this.renderer.setPixelRatio(this.ratio); this.renderer.setSize(w, h, false); const a = this.camera.aspect = w / h; this.fov = a < 0.8 ? 62 : a < 1.3 ? 56 : 50; this.camera.fov = this.fov; this.camera.updateProjectionMatrix(); }
   /** seats: [{ animal, tint }] in their order around the ring */
   crew(seats) {
     for (const a of this.animals) { a.group.removeFromParent(); a.dispose(); } this.seats = seatsFor(seats.length); this.animals = seats.map((s, i) => { const a = new Animal(s.animal, TINTS[s.tint ?? 0], this.eyes, { shadow: this.renderer.shadowMap.enabled }); a.at = V(); a.was = this.seats[i].start; a.walk = 0; a.swims = false; this.raft.tilt.add(a.group); this.#sit(a, a.was); return a; }); this.raft.crew(this.seats, this.mine ?? null); this.#dye(seats.length);
@@ -74,8 +75,8 @@ export class World {
   #noFish() { if (this.fish) this.scene.remove(this.fish.o); this.fish = null; }
 
   // ---- where things are on the glass -------------------------------------------------------------------------------
-  toScreen(v) { this.tmp.set(v.x, v.y, v.z).project(this.camera); return { x: (this.tmp.x * 0.5 + 0.5) * innerWidth, y: (-this.tmp.y * 0.5 + 0.5) * innerHeight }; }
-  seatOnScreen(i) { const a = this.animals[i]; if (!a) return { x: innerWidth / 2, y: innerHeight * 0.66 }; a.group.getWorldPosition(this.tmp2); this.tmp2.y += 0.5; return this.toScreen(this.tmp2); }
+  toScreen(v) { this.tmp.set(v.x, v.y, v.z).project(this.camera); return { x: (this.tmp.x * 0.5 + 0.5) * this.wide, y: (-this.tmp.y * 0.5 + 0.5) * this.high }; }
+  seatOnScreen(i) { const a = this.animals[i]; if (!a) return { x: this.wide / 2, y: this.high * 0.66 }; a.group.getWorldPosition(this.tmp2); this.tmp2.y += 0.5; return this.toScreen(this.tmp2); }
   raftOnScreen() { this.raft.group.getWorldPosition(this.tmp2); this.tmp2.y += 0.5; return this.toScreen(this.tmp2); }
   nearest(x, y) { let best = 0, d = 1e9; this.animals.forEach((_, i) => { const p = this.seatOnScreen(i), q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; best = i; } }); return best; }
   /** the jackal's nose: a dotted way on the water */

@@ -22,8 +22,8 @@ const SHIFT = () => (innerHeight > 760 ? 1.1 : 0.4);
 function friends(n = 4) { const rest = [...BASE, ...NAMES.filter((x) => !BASE.includes(x) && open(x))].filter((x) => x !== me.animal), out = [{ animal: me.animal, tint: me.tint, name: '' }]; while (out.length < n) out.push({ animal: rest.shift(), tint: 0, name: '' }); return out; }
 /** a chapter with these animals in the picture; taken: the beans that are gone already */
 function stage(chapter, seats, mine, taken = [], station = 0) {
-  Object.assign(S, { chapter, seats, mine, focus: mine[0], ended: false, frozen: 0, slow: 1, station, tries: 0, dread: 0, told: {}, loud: (chapter.things ?? []).filter((q) => BEDS[q.k]) }); if (world.chapter !== chapter) world.load(chapter); world.again(taken); world.crew(seats); world.mark(mine.length === 1 ? mine[0] : null); world.poolShift = SHIFT();
-  ui.crew(seats, mine); ui.route(chapter, station); ui.hush(); noise.easeAll(); noise.scene({}); input.held.clear(); input.lift?.();
+  Object.assign(S, { chapter, seats, mine, focus: mine[0], ended: false, frozen: 0, slow: 1, station, tries: 0, dread: 0, told: {}, loud: (chapter.things ?? []).filter((q) => BEDS[q.k]) }); if (world.chapter !== chapter) world.load(chapter); sky(world.look.edge); world.again(taken); world.crew(seats); world.mark(mine.length === 1 ? mine[0] : null); world.poolShift = SHIFT();
+  ui.crew(seats, mine); ui.route(chapter, station); ui.hush(); noise.easeAll(); noise.scene({}); input.drop();
 }
 function home() { S.mode = 'home'; S.link?.stop?.(); const seats = friends(); S.link = new Local(R, { chapter: HOME, seats, mine: [0, 1, 2, 3] }); stage(HOME, seats, [0, 1, 2, 3]); ui.faces(me); ui.screen('home'); teach.start(); }
 /** one phone: one animal and the whole ring is its own; or with three friends made of code */
@@ -43,7 +43,7 @@ function pick(x, y) {
 const ears = () => { noise.unlock(); };
 const hands = {
   pick, first: ears, place: glass, press(i, want) { const ok = S.link.press(i, want === null ? null : wrap(want + tilt())); if (ok) S.focus = i; return ok; }, aim: (i, want) => S.link.aim(i, wrap(want + tilt())),
-  release(i) { if (!S.online && S.st.p[i]?.h > 0.86) say.go('mega', i, 1, 0.4); S.link.release(i); }, cancel: (i) => S.link.cancel(i),
+  release(i) { if (!S.online && S.st.p[i]?.h > 0.86) say.go('mega', i, 1, 0.4); S.link.release(i); }, cancel: (i) => S.link.cancel(i), runs: (i) => { const p = S.st?.p[i]; return !p ? 0 : p.c >= 0 ? 1 : p.m === 1 ? 2 : 0; },
 };
 let puller = null;
 function help({ what, on }) {
@@ -146,8 +146,8 @@ function milestones(st) {
 // ---- every picture ------------------------------------------------------------------------------------------------------
 let last = 0; const tempo = { sum: 0, n: 0, drops: 0, first: null, held: false, good: 0 };
 function frame(now) {
-  requestAnimationFrame(frame); let dt = Math.min(0.05, (now - last) / 1000 || 0.016); const raw = now - last; last = now; pace(raw); if (!S.link || document.hidden) return; if (ui.at === 'pause' && S.link instanceof Local) return;
-  if (S.frozen > 0) { S.frozen -= dt; dt = 0.0001; } else dt *= S.slow; input.on = ['play', 'home', 'room'].includes(ui.at) && !(S.ended && !S.chapter.pool); const st = S.link.update(dt); if (!st) return; S.st = st; input.tick(); step(st, dt);
+  requestAnimationFrame(frame); let dt = Math.min(0.05, (now - last) / 1000 || 0.016); const raw = now - last; last = now; pace(raw); input.on = ['play', 'home', 'room'].includes(ui.at) && !(S.ended && !S.chapter?.pool); if (!S.link || document.hidden) return; if (ui.at === 'pause' && S.link instanceof Local) return;
+  if (S.frozen > 0) { S.frozen -= dt; dt = 0.0001; } else dt *= S.slow; const st = S.link.update(dt); if (!st) return; S.st = st; input.tick(); step(st, dt);
 }
 function step(st, dt) {
   for (const e of S.link.drain()) { world.event(e, st); say.key = e.t === undefined ? null : Math.round(e.t * 1000); heard(e, st); } say.key = null; milestones(st); around(st, dt); const own = S.mine.length === 1 ? S.mine[0] : null, p = st.p[own];
@@ -179,12 +179,18 @@ function recast() { world.crew(S.seats); world.mark(S.mine.length === 1 ? S.mine
 function show() { if (S.mode !== 'home') { S.online?.act('me'); return; } S.seats = friends(); S.seats.forEach((s, i) => { S.link.run.p[i].animal = s.animal; }); recast(); world.animals[0].feel('joy', 2.2); world.animals[0].puff.kick(4); turnToMe(); }
 function dress() { document.querySelector('#myName').value = me.name; ui.cast(me, open, (more, shut) => { if (shut) { ui.who(more.animal, true); noise.sound('no'); return; } Object.assign(me, more); keep('me', me); dress(); show(); if (more.animal) noise.cry(me.animal); else noise.sound('pop'); }); }
 
+// ---- the glass of the phone ----------------------------------------------------------------------------------------------
+/** An icon put on the home screen with the old see-through bar: the iPhone hides the top of the page under the clock and tells a page that ends that much too early below. Then the picture goes on below, the buttons stay where they are seen, and both strips are as the water is. Only putting the icon there anew heals it. */
+function fill() { const clock = document.querySelector('#notch').offsetHeight, short = Math.max(screen.width, screen.height) - innerHeight, old = navigator.standalone && innerHeight > innerWidth && clock > 20 && short > 0 && short <= clock + 2, root = document.documentElement; root.style.setProperty('--more', old ? `${short}px` : '0px'); root.classList.toggle('old', old); }
+/** above the picture stands the clock of the phone: its strip takes the colour of the sky */
+function sky(colour) { document.documentElement.style.setProperty('--sky', colour); document.querySelector('meta[name=theme-color]').content = colour; }
+
 // ---- the first seconds ---------------------------------------------------------------------------------------------------
 /** a phone network drops a file now and then: ask again before giving up */
 const again = async (get, times = 3) => { for (let k = 1; ; k++) try { return await get(); } catch (e) { if (k >= times) throw e; await new Promise((ok) => setTimeout(ok, 700 * k)); } };
 async function boot() {
   ui = new UI((what, more) => { if (!['help', 'act', 'star'].includes(what)) { ears(); noise.sound('tap'); } DO[what]?.(more); }); ui.muted(noise.isMuted()); let part = 0; const tick = (k, t) => (r) => { part += k; ui.load(part, t); return r; };
-  const canvas = document.querySelector('#view'); world = new World(canvas, { phone }); input = new Input(document.querySelector('#pad'), hands); addEventListener('resize', () => { clearTimeout(boot.turn); boot.turn = setTimeout(() => world.resize(), 60); });
+  const canvas = document.querySelector('#view'); world = new World(canvas, { phone }); input = new Input(document.querySelector('#pad'), hands); fill(); new ResizeObserver(() => { clearTimeout(boot.turn); boot.turn = setTimeout(() => { if (world.wide !== canvas.clientWidth || world.high !== canvas.clientHeight) world.resize(); }, 60); }).observe(canvas); for (const k of ['resize', 'orientationchange', 'pageshow']) addEventListener(k, () => { fill(); setTimeout(fill, 400); });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); try { if (!sessionStorage.getItem('fasoolia.lost')) { sessionStorage.setItem('fasoolia.lost', '1'); location.reload(); } } catch { location.reload(); } });
   const physics = again(() => import('../vendor/rapier.js')).then(async (m) => { const w = console.warn; console.warn = () => {}; try { await again(() => m.default.init()); } finally { console.warn = w; } return m.default; }).then(tick(0.35, 'دا نشد الحزام...')); const cast = again(() => world.ready(NAMES, `${HERE}models/`)).then(tick(0.35, 'دا نصحّي المطي...'));
   [R] = await Promise.all([physics, cast, document.fonts.ready.then(tick(0.1))]); noise.load(`${HERE}sounds/`).catch(() => {}); // the noises wait until what the picture needs is here

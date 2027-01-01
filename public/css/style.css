@@ -1,10 +1,11 @@
-:root{--ink:#0f3532;--deep:#17504b;--teal:#5cc6bc;--mint:#97ebe4;--milk:#fffdf6;--gold:#ffc62e;--fire:#f4452f;--t:max(env(safe-area-inset-top),14px);--b:max(env(safe-area-inset-bottom),16px);--pop:cubic-bezier(.2,1.6,.4,1)}
+:root{--ink:#0f3532;--deep:#17504b;--teal:#5cc6bc;--mint:#97ebe4;--milk:#fffdf6;--gold:#ffc62e;--fire:#f4452f;--sky:#5cc6bc;--more:0px;--t:max(calc(env(safe-area-inset-top) + 8px),14px);--b:calc(max(env(safe-area-inset-bottom),16px) + var(--more));--pop:cubic-bezier(.2,1.6,.4,1)}
+:root.old{--sky:#4fbfb5!important}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:var(--teal);overscroll-behavior:none;touch-action:manipulation}
-body{position:fixed;inset:0;color:var(--ink);font:500 17px/1.45 Tajawal,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{height:100%;overflow:hidden;background:var(--sky);overscroll-behavior:none;touch-action:manipulation}
+body{position:fixed;inset:0 0 calc(-1*var(--more));height:auto;color:var(--ink);font:500 17px/1.45 Tajawal,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input{-webkit-user-select:text;user-select:text}button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 svg{display:block;fill:currentColor}h1,h2,h3,.btn,#say,#card,#helps,#feast{font-family:Lalezar,Tajawal,sans-serif;font-weight:400}
-#view{position:absolute;inset:0;width:100%;height:100%;display:block}#pad{position:absolute;inset:0;touch-action:none}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block}#pad{position:absolute;inset:0;touch-action:none;background:linear-gradient(var(--sky),transparent) top/100% calc(env(safe-area-inset-top) + 84px) no-repeat}#notch{position:fixed;top:0;width:0;height:env(safe-area-inset-top);visibility:hidden}
 section{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
 [data-screen=boot] #boot,[data-screen=home] #home,[data-screen=solo] #solo,[data-screen=pick] #pick,[data-screen=join] #join,[data-screen=room] #room,[data-screen=qr] #qr,[data-screen=pause] #pause,[data-screen=lost] #lost,[data-screen=end] #end{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .2s}
 .hud{visibility:hidden;opacity:0;transition:opacity .25s,visibility 0s .25s}[data-screen=play] .hud{visibility:visible;opacity:1;transition:opacity .25s}

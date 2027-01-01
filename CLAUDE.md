@@ -60,6 +60,8 @@ The server runs the one true `Run` of a room; phones send only what the finger d
 Hold = gas that does not stop, the raft goes at once; let go = it ends. Sliding makes the own animal walk along its own part of the
 ring (a quarter with four people). Held too long the bottom swells, trembles, turns red and bangs. No arrow, no charging, no aiming:
 that was the first version and the owner did not like it («Angry Birds»).
+No finger, no gas: an iPhone sometimes never says that a finger left, so `input.js` counts the fingers from every touch event (`test/finger.test.js`).
+Do not go back to pointer events for touch, and keep `apple-mobile-web-app-status-bar-style` at `default`: the see-through bar cuts the home-screen app above and below.
 
 ## Death, as the owner asked for it
 

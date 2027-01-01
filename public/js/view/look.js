@@ -2,15 +2,15 @@
 import * as THREE from 'three';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = (h) => new THREE.Color(h);
-/** sun: its direction on the map in degrees (0 east, 90 the way every chapter begins) and its height. `sky` is a real one, see tools/textures.py */
+/** sun: its direction on the map in degrees (0 east, 90 the way every chapter begins) and its height. `sky` is a real one, see tools/textures.py. `edge`: the colour above the picture, where the clock of the phone is */
 export const LOOKS = {
-  morning: { sky: 'sky1', sun: [126, 34], light: '#ffd79c', power: 3.15, over: '#bde8ee', under: '#d3b47c', fill: 1.6, haze: ['#7cccd8', '#e4f0d6'], thick: 0.0045, film: 0.93, pop: 1.2,
+  morning: { edge: '#b4dedb', sky: 'sky1', sun: [126, 34], light: '#ffd79c', power: 3.15, over: '#bde8ee', under: '#d3b47c', fill: 1.6, haze: ['#7cccd8', '#e4f0d6'], thick: 0.0045, film: 0.93, pop: 1.2,
     water: { deep: '#1d6f69', mid: '#2f9a90', thin: '#7fd6c6', foam: '#f3fbf4', bank: '#5d6a45' }, soil: { wet: '#7d6245', shore: '#b3925f', dry: '#d3b27a', far: '#b9b063', grass: '#789a36', stone: '#c9a878' } },
-  marsh: { sky: 'sky2', sun: [62, 27], light: '#ffcd82', power: 3.35, over: '#bce6ea', under: '#b5b268', fill: 1.55, haze: ['#86cfc6', '#ffe0a0'], thick: 0.0048, film: 0.92, pop: 1.18,
+  marsh: { edge: '#d9e4d6', sky: 'sky2', sun: [62, 27], light: '#ffcd82', power: 3.35, over: '#bce6ea', under: '#b5b268', fill: 1.55, haze: ['#86cfc6', '#ffe0a0'], thick: 0.0048, film: 0.92, pop: 1.18,
     water: { deep: '#1c6660', mid: '#2f948a', thin: '#8ad9bd', foam: '#f6fbef', bank: '#4b6535' }, soil: { wet: '#5f5a38', shore: '#8f8650', dry: '#a99c5c', far: '#93a158', grass: '#7f9f40', stone: '#b7a878' } },
-  evening: { sky: 'sky3', sun: [150, 17], light: '#ffa45c', power: 3.5, over: '#aea6ec', under: '#b9705a', fill: 1.55, haze: ['#9a86cc', '#ffae78'], thick: 0.0052, film: 0.94, pop: 1.14,
+  evening: { edge: '#b79cc6', sky: 'sky3', sun: [150, 17], light: '#ffa45c', power: 3.5, over: '#aea6ec', under: '#b9705a', fill: 1.55, haze: ['#9a86cc', '#ffae78'], thick: 0.0052, film: 0.94, pop: 1.14,
     water: { deep: '#1e5a66', mid: '#33858d', thin: '#86cfc4', foam: '#fff4e2', bank: '#7a4d3c' }, soil: { wet: '#6d4a3a', shore: '#9d7052', dry: '#c69066', far: '#b98563', grass: '#8f8a4c', stone: '#cf8a5c' } },
-  night: { sky: 'night', sun: [142, 47], moon: [66, 8.2], light: '#d5ecff', power: 2.15, over: '#8ed6da', under: '#41706a', fill: 1.75, haze: ['#28626b', '#4f9a99'], thick: 0.0064, film: 0.98,
+  night: { edge: '#4d9796', sky: 'night', sun: [142, 47], moon: [66, 8.2], light: '#d5ecff', power: 2.15, over: '#8ed6da', under: '#41706a', fill: 1.75, haze: ['#28626b', '#4f9a99'], thick: 0.0064, film: 0.98,
     water: { deep: '#0c4a52', mid: '#17807d', thin: '#66dccb', foam: '#e8fbf4', bank: '#2b4a45' }, soil: { wet: '#4c4d47', shore: '#7d7b6e', dry: '#a19a88', far: '#6f8d80', grass: '#5c8a5c', stone: '#b0a594' } },
 };
 
