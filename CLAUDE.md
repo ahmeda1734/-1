@@ -50,7 +50,7 @@ node tools/vendor.mjs           # public/vendor: again after a new version, or w
 | `public/js/local.js`, `net.js`, `line.js` | the same calls for a run on this phone and one on the server; `line.js` guesses ahead and smooths what arrives |
 | `public/js/say.js` | every sentence, and when it may be said |
 | `public/js/sound.js` | recorded and made noises, one desk with a limiter |
-| `public/js/view/` | `world` (camera, chapter, loop), `look` (air, light, sky), `matter`, `shapes` (materials, building blocks), `ground` (banks and country), `water`, `plants`, `build` (houses, bridges, halls, the checkpoint gate), `danger` (all that is sharp, burns or hunts), `land` (puts it all along the river), `moving` (what `movers.js` moves), `fair` (everything of the funfair of chapter four: shapes only, `land` and `moving` place them), `goods`, `signs`, `people`, `cast` (animals), `raft`, `effects` |
+| `public/js/view/` | `world` (camera, chapter, loop), `look` (air, light, sky), `matter`, `shapes` (materials, building blocks), `ground` (banks and country), `water`, `plants`, `build` (houses, bridges, halls, the checkpoint gate), `danger` (all that is sharp, burns or hunts), `land` (puts it all along the river), `moving` (what `movers.js` moves), `fair` (everything of the funfair of chapter four: shapes only, `land` and `moving` place them), `fete` (carpets, melons, sunflowers, dovecotes, lanterns, flamingos and the low birds of chapters one to three), `goods`, `signs`, `people`, `cast` (animals), `raft`, `effects` |
 
 The server runs the one true `Run` of a room; phones send only what the finger does. Alone, the same `Run` runs on the phone.
 

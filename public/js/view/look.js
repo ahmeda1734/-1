@@ -4,23 +4,23 @@ import * as THREE from 'three';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = (h) => new THREE.Color(h);
 /** sun: its direction on the map in degrees (0 east, 90 the way every chapter begins) and its height. `sky` is a real one, see tools/textures.py */
 export const LOOKS = {
-  morning: { sky: 'sky1', sun: [148, 36], light: '#ffdfae', power: 2.75, over: '#cfeef2', under: '#dcc59a', fill: 1.8, haze: ['#bcd9d3', '#ffe9bd'], thick: 0.0066, film: 0.88,
-    water: { deep: '#1d6f69', mid: '#2f9a90', thin: '#7fd6c6', foam: '#f3fbf4', bank: '#5d6a45' }, soil: { wet: '#7d6245', shore: '#b3925f', dry: '#d3b27a', far: '#c8b27c', grass: '#8b9c45', stone: '#c9a878' } },
-  marsh: { sky: 'sky2', sun: [28, 50], light: '#fff0cd', power: 2.7, over: '#d3f1f2', under: '#bcc78c', fill: 1.8, haze: ['#c6e4dc', '#f6f3d2'], thick: 0.0062, film: 0.88,
+  morning: { sky: 'sky1', sun: [126, 34], light: '#ffd79c', power: 3.15, over: '#bde8ee', under: '#d3b47c', fill: 1.6, haze: ['#7cccd8', '#e4f0d6'], thick: 0.0045, film: 0.93, pop: 1.2,
+    water: { deep: '#1d6f69', mid: '#2f9a90', thin: '#7fd6c6', foam: '#f3fbf4', bank: '#5d6a45' }, soil: { wet: '#7d6245', shore: '#b3925f', dry: '#d3b27a', far: '#b9b063', grass: '#789a36', stone: '#c9a878' } },
+  marsh: { sky: 'sky2', sun: [62, 27], light: '#ffcd82', power: 3.35, over: '#bce6ea', under: '#b5b268', fill: 1.55, haze: ['#86cfc6', '#ffe0a0'], thick: 0.0048, film: 0.92, pop: 1.18,
     water: { deep: '#1c6660', mid: '#2f948a', thin: '#8ad9bd', foam: '#f6fbef', bank: '#4b6535' }, soil: { wet: '#5f5a38', shore: '#8f8650', dry: '#a99c5c', far: '#93a158', grass: '#7f9f40', stone: '#b7a878' } },
-  evening: { sky: 'sky3', sun: [172, 21], light: '#ffbe7d', power: 3.0, over: '#c3c2ee', under: '#d39c7c', fill: 1.75, haze: ['#b3a6bd', '#ffc08a'], thick: 0.0072, film: 0.9,
+  evening: { sky: 'sky3', sun: [150, 17], light: '#ffa45c', power: 3.5, over: '#aea6ec', under: '#b9705a', fill: 1.55, haze: ['#9a86cc', '#ffae78'], thick: 0.0052, film: 0.94, pop: 1.14,
     water: { deep: '#1e5a66', mid: '#33858d', thin: '#86cfc4', foam: '#fff4e2', bank: '#7a4d3c' }, soil: { wet: '#6d4a3a', shore: '#9d7052', dry: '#c69066', far: '#b98563', grass: '#8f8a4c', stone: '#cf8a5c' } },
   night: { sky: 'night', sun: [142, 47], moon: [66, 8.2], light: '#d5ecff', power: 2.15, over: '#8ed6da', under: '#41706a', fill: 1.75, haze: ['#28626b', '#4f9a99'], thick: 0.0064, film: 0.98,
     water: { deep: '#0c4a52', mid: '#17807d', thin: '#66dccb', foam: '#e8fbf4', bank: '#2b4a45' }, soil: { wet: '#4c4d47', shore: '#7d7b6e', dry: '#a19a88', far: '#6f8d80', grass: '#5c8a5c', stone: '#b0a594' } },
 };
 
 /** what all materials share; world.js fills it once a picture */
-export const AIR = { uCam: { value: new THREE.Matrix4() }, uSun: { value: V(0, 1, 0) }, uHazeA: { value: C('#fff') }, uHazeB: { value: C('#fff') }, uThick: { value: 0.006 }, uFloor: { value: 0 }, uFilm: { value: 1 }, uClear: { value: 14 }, uDim: { value: 1 }, uTime: { value: 0 }, uPano: { value: null }, uTurn: { value: 0 }, uEye: { value: V() }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampTint: { value: C('#ffb26b') } };
+export const AIR = { uCam: { value: new THREE.Matrix4() }, uSun: { value: V(0, 1, 0) }, uHazeA: { value: C('#fff') }, uHazeB: { value: C('#fff') }, uThick: { value: 0.006 }, uFloor: { value: 0 }, uFilm: { value: 1 }, uPop: { value: 1 }, uClear: { value: 14 }, uDim: { value: 1 }, uTime: { value: 0 }, uPano: { value: null }, uTurn: { value: 0 }, uEye: { value: V() }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampTint: { value: C('#ffb26b') } };
 export const HEAD_V = '\nuniform mat4 uCam;varying vec3 vWorld;\n', HEAD_F = `
-uniform vec3 uSun,uHazeA,uHazeB,uEye,uLampTint;uniform vec4 uLamp;uniform float uThick,uFloor,uFilm,uClear,uDim,uTime,uTurn;uniform sampler2D uPano;varying vec3 vWorld;
+uniform vec3 uSun,uHazeA,uHazeB,uEye,uLampTint;uniform vec4 uLamp;uniform float uThick,uFloor,uFilm,uPop,uClear,uDim,uTime,uTurn;uniform sampler2D uPano;varying vec3 vWorld;
 vec3 airAt(vec3 d){float k=max(0.,dot(normalize(vec3(d.x,0.,d.z)+1e-5),normalize(vec3(uSun.x,0.,uSun.z))));return mix(uHazeA,uHazeB,k*k*k*.9);}
 vec3 hazed(vec3 c,vec3 ray){float l=length(ray),low=exp(-max(0.,vWorld.y-uFloor)*.03),x=max(0.,l-20.)*uThick,t=1.-exp(-3.2*x*x*sqrt(x)*(.4+.6*low));return mix(c,airAt(ray),t*mix(.12,1.,uDim));}
-vec3 film(vec3 c){c*=uFilm;vec3 q=c*(2.2*c+.10)/(c*(2.0*c+.62)+.13);return clamp(q,0.,1.);}
+vec3 film(vec3 c){c*=uFilm;vec3 q=c*(2.2*c+.10)/(c*(2.0*c+.62)+.13);q=mix(vec3(dot(q,vec3(.3,.59,.11))),q,uPop);return clamp(q,0.,1.);}
 vec3 skyAt(vec3 d){float u=fract(.5+(atan(-d.z,d.x)-uTurn)/6.28318),v=clamp(asin(clamp(d.y,-1.,1.))/1.5708,.012,.985);return texture2D(uPano,vec2(u,v)).rgb;}
 float grain(vec2 p){return fract(52.9829189*fract(dot(floor(p),vec2(.06711056,.00583715))));}
 vec3 lampAt(vec3 p){vec3 q=p-uLamp.xyz;return uLampTint*uLamp.w/(1.+dot(q,q)*.07);}
