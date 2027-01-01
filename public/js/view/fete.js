@@ -53,3 +53,21 @@ export class Birds {
     for (let i = 0; i < this.n; i++) { const row = Math.ceil(i / 2), e = i % 2 ? 1 : -1, a = e * row * 1.75, b = -row * 1.5, up = (this.kind === 'kite' ? 9 : 5.6) + Math.sin(t * 0.9 + i) * 0.35 + row * 0.12; this.m4.compose(this.v.set(x + a * c + b * d, y + up, z - a * d + b * c), this.q.setFromEuler(this.e.set(0, yaw, 0)), this.one.setScalar(this.size)); this.mesh.setMatrixAt(i, this.m4); } this.mesh.instanceMatrix.needsUpdate = true;
   }
 }
+
+/** a small house cut into the cliff, its front to +z, its foot at 0: light behind door and window, a carpet over the sill */
+export function rockHouse(roll, glow) {
+  const tone = ['#dca876', '#cf9866', '#e4b788'][Math.floor(roll() * 3)], wood = ['#2f8d86', '#3f74a6', '#7a4d2e'][Math.floor(roll() * 3)], w = 2.9 + roll() * 0.9, out = [slab(w, 2.6, 1.1, 'adobe', aged(tone, '#8a5638', -0.2, 1.5, 0.5), 0, 1.3, -0.4), slab(w + 0.3, 0.2, 1.35, 'adobe', tone, 0, 2.68, -0.38)];
+  for (let i = 0; i < 5; i++) { const x = mix(-w / 2 + 0.25, w / 2 - 0.25, i / 4); out.push(pole([x, 2.34, 0], [x, 2.34, 0.46], 0.065, 0.055, 'bark', '#6a4a34', 5)); }
+  for (const [x, y, a, b] of [[-w * 0.24, 0.84, 0.74, 1.55], [w * 0.23, 1.28, 0.8, 0.86]]) { glow.push(at(plain(new THREE.BoxGeometry(a, b, 0.04), '#ffb557'), x, y, 0.17)); for (const s of [-1, 1]) out.push(slab(0.1, b + 0.2, 0.14, 'plank', wood, x + s * (a / 2 + 0.03), y, 0.2), slab(a + 0.16, 0.1, 0.14, 'plank', wood, x, y + s * (b / 2 + 0.05), 0.2)); out.push(slab(0.05, b, 0.07, 'plank', wood, x, y, 0.21)); }
+  const [c, d, e] = WEAVE[Math.floor(roll() * 4)], x = w * 0.23; for (const [k, z, t] of [[0, 0.36, c], [0.09, 0.39, d], [0.16, 0.42, e]]) out.push(flag([[x - 0.52 + k, 0.02 + k, z], [x + 0.52 - k, 0.02 + k, z], [x + 0.52 - k, 0.8 - k * 0.6, z], [x - 0.52 + k, 0.8 - k * 0.6, z]], t)); out.push(slab(1.2, 0.08, 0.34, 'plank', wood, x, 0.82, 0.3)); return out;
+}
+/** Paper kites over the palms, each with its tail: one call for all of them. list: [{ x, y, z, r, tone }] */
+export function kites(group, list) {
+  const p = [], c = [], put = (q, k) => { p.push(...q); c.push(k, k, k); }, top = [0, 1.1, 0], low = [0, -1.5, 0], l = [-0.95, 0.15, 0.06], r = [0.95, 0.15, 0.06], mid = [0, 0.15, 0];
+  for (const [a, b, k] of [[top, l, 1], [l, low, 0.55], [low, r, 1], [r, top, 0.55]]) for (const q of [a, b, mid]) put(q, k); for (let i = 0; i < 6; i++) { const y = -1.75 - i * 0.42, w = 0.24 - i * 0.02; for (const s of [-1, 1]) for (const q of [[0, y, 0], [s * w, y + 0.13, 0], [s * w, y - 0.13, 0]]) put(q, i % 2 ? 0.5 : 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  const m = dress(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 'kites', (s) => { s.uniforms.uTime = AIR.uTime; s.vertexShader = `uniform float uTime;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat who=float(gl_InstanceID)*1.9,tail=max(0.,-1.5-position.y);transformed.x+=sin(uTime*2.6+who+tail*1.6)*tail*.3+sin(uTime*.7+who)*1.3;transformed.y+=sin(uTime*.9+who*1.7)*.8;transformed.z+=tail*.35;')}`; s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;'); });
+  const mesh = new THREE.InstancedMesh(g, m, list.length), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1.35, 1.35, 1.35), v = new THREE.Vector3(), tint = new THREE.Color(); list.forEach((k, i) => { mesh.setMatrixAt(i, m4.compose(v.set(k.x, k.y, k.z), q4.setFromEuler(e.set(0.35, k.r, (i % 3 - 1) * 0.22, 'YXZ')), one)); mesh.setColorAt(i, tint.set(k.tone)); }); mesh.frustumCulled = false; group.add(mesh); return mesh;
+}
+/** warm bulbs along a rope between two points, hanging as deep as the flags do */
+export function bulbs(a, b, low, n = 9) { const out = []; for (let i = 1; i <= n; i++) { const t = i / (n + 1); out.push(at(plain(new THREE.OctahedronGeometry(0.12, 1), '#ffd58a'), mix(a[0], b[0], t), mix(a[1], b[1], t) - low * 4 * t * (1 - t) + 0.02, mix(a[2], b[2], t))); } return out; }
