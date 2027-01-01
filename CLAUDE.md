@@ -12,7 +12,7 @@ words on screen are Iraqi Arabic, right to left. It exists to make grown-up frie
 the funnier one, and never explain in text what a picture or a push can show.
 
 The owner's request is in `docs/spec.md`, word for word: do not edit it, add later wishes at its end. What it left open and
-how far the work is stands in `docs/decisions.md`. Every file from outside is listed in `CREDITS.md` before it is used:
+how far the work is stands in `docs/decisions.md`. Chapter five is designed, not built: `docs/chapter5.md`, its picture `docs/chapter5.jpg`. Every file from outside is listed in `CREDITS.md` before it is used:
 nothing paid, nothing without a licence, and when something cannot be downloaded the owner is told, not surprised.
 
 ## Commands
@@ -25,6 +25,7 @@ node tools/people.mjs [chapter] [players] [tries] [clumsy]   # how often clumsy 
                                 # difficulty; players 5 = one person with three friends played by the phone; a good player is 0.25, an average one 0.5
 node tools/bots.mjs [chapter]   # good players: can it be done, how long does it take, where does it hurt
 node tools/plan.mjs OUT [chapter…]   # the plan of every chapter as a picture, drawn from the game's own numbers
+node tools/chapter5.mjs [OUT]    # the climb of chapter five, drawn by hand: the idea of it, not its numbers
 node tools/film.mjs …           # pictures and clips with sound of any moment, without a phone; usage at its top
 node tools/preview.mjs OUT       # the page as a folder that plays alone, for a private link
 node tools/animals.mjs [name…]  # sculpts public/models/*.glb
